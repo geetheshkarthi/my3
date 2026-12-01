@@ -50,7 +50,6 @@ export function FogHero() {
     if (!el || !sc || !fc) return;
     const sctx = sc.getContext("2d")!, fctx = fc.getContext("2d")!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fine = window.matchMedia("(pointer: fine)").matches;
 
     const beads = document.createElement("canvas"), bgx = beads.getContext("2d")!;  // milky haze + beads of condensation (drawn once)
     const soft = document.createElement("canvas"), sfx = soft.getContext("2d")!;    // the picture small and blurred: what shows through the mist
@@ -229,24 +228,9 @@ export function FogHero() {
     const onPointer = (e: PointerEvent) => { if (e.pointerType === "touch") return; const [x, y] = local(e.clientX, e.clientY); wipe(x, y); };
     const onTouch = (e: TouchEvent) => { const tch = e.touches[0]; if (!tch) return; const [x, y] = local(tch.clientX, tch.clientY); wipe(x, y); };
 
-    // on touch screens there is no hover, so the glass gets one wipe by itself to show what it does
-    const demo = () => {
-      if (fine || reduce) return;
-      const a = [W * 0.18, H * 0.42], b = [W * 0.55, H * 0.62], c = [W * 0.86, H * 0.38];
-      let k = 0; const N = 42;
-      demoTimer = window.setInterval(() => {
-        const s = k / N;
-        const x = s < 0.5 ? a[0]! + (b[0]! - a[0]!) * s * 2 : b[0]! + (c[0]! - b[0]!) * (s - 0.5) * 2;
-        const y = s < 0.5 ? a[1]! + (b[1]! - a[1]!) * s * 2 : b[1]! + (c[1]! - b[1]!) * (s - 0.5) * 2;
-        wipe(x, y);
-        if (++k > N) window.clearInterval(demoTimer);
-      }, 22);
-    };
-
-    let demoDelay: number | undefined, demoTimer: number | undefined;
     const image = new Image();
     image.decoding = "async";
-    image.onload = () => { img = image; size(); wake(); demoDelay = window.setTimeout(demo, 700); };
+    image.onload = () => { img = image; size(); wake(); };
     image.src = scene.src;
     size();
 
@@ -259,7 +243,6 @@ export function FogHero() {
     el.addEventListener("touchmove", onTouch, { passive: true });
     return () => {
       ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf);
-      window.clearTimeout(demoDelay); window.clearInterval(demoTimer);
       image.onload = null;
       el.removeEventListener("pointermove", onPointer);
       el.removeEventListener("touchstart", onTouch);
