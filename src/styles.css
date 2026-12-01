@@ -162,6 +162,20 @@ html[data-theme="light"] {
   color: var(--foreground);
 }
 
+/* Cream sections (About "What Drives Us") */
+.theme-cream-scope {
+  --background: #f8f6ea;
+  --foreground: #141412;
+  --strong: #000;
+  --panel: #efecdd;
+  --card: #e9e6d6;
+  --muted-foreground: #5f5d55;
+  --primary: oklch(0.55 0.14 235);
+  --primary-foreground: #fff;
+  --border: rgba(0, 0, 0, 0.14);
+  color: var(--foreground);
+}
+
 /* Keeps a section dark (e.g. the spaceship hero) even when the light theme is on */
 .theme-dark-scope {
   --background: oklch(0 0 0);
@@ -865,7 +879,7 @@ body { overflow-x: clip; }
   letter-spacing: -0.04em;
 }
 html[data-theme="light"] .abw { --abw-l: 58%; }
-.abw-words { display: flex; width: 100%; padding-left: 1.5rem; font-size: var(--abw-size); line-height: 1.1; white-space: nowrap; padding-bottom: 35svh; }
+.abw-words { display: flex; width: 100%; padding-left: 1.5rem; font-size: var(--abw-size); line-height: 1.1; white-space: nowrap; padding-bottom: 6svh; }
 .abw-words h2 {
   position: sticky; top: calc(50% - 0.5lh); margin: 0; height: fit-content; font-size: inherit; font-weight: 400; display: inline-block;
 }
@@ -892,7 +906,7 @@ html[data-theme="light"] .abw { --abw-l: 58%; }
 }
 @media (prefers-reduced-motion: reduce) { .abw-words li { opacity: 1 !important; animation: none !important; } }
 @media (min-width: 768px) {
-  .abw-words { padding-left: 2.5rem; }
+  .abw-words { padding-left: 2.5rem; padding-bottom: 35svh; }
 }
 
 /* ---------- About hero: fogged-up window you can wipe ---------- */
