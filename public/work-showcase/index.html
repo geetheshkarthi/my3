@@ -1382,7 +1382,7 @@
       // Smooth physics lerp
       const diff = scrollState.targetScrollY - scrollState.currentScrollY;
       if (Math.abs(diff) > 0.05) {
-        scrollState.currentScrollY += diff * (window.innerWidth <= 640 ? 0.12 : 0.09);
+        scrollState.currentScrollY += diff * (window.innerWidth <= 640 ? 0.10 : 0.075);   // easing toward the target: lower = smoother glide
       } else {
         scrollState.currentScrollY = scrollState.targetScrollY;
       }
@@ -1504,12 +1504,12 @@
 
       const dy = e.deltaY;
       if (dy > 0) {
-        scrollState.targetScrollY = Math.min(S4, scrollState.targetScrollY + dy * 0.95);
+        scrollState.targetScrollY = Math.min(S4, scrollState.targetScrollY + dy * 0.8);
         if (views.gallery.instance && !views.gallery.instance.introFinished && scrollState.targetScrollY > 30) {
           views.gallery.instance.skipIntro();
         }
       } else if (dy < 0) {
-        scrollState.targetScrollY = Math.max(minY(), scrollState.targetScrollY + dy * 0.95);
+        scrollState.targetScrollY = Math.max(minY(), scrollState.targetScrollY + dy * 0.8);
       }
     }, { passive: true });
 
@@ -1547,12 +1547,12 @@
       lastTouchT = nowT;
 
       if (dy > 0) {
-        scrollState.targetScrollY = Math.min(S4, scrollState.targetScrollY + dy * (window.innerWidth <= 640 ? 1.8 : 1.2));
+        scrollState.targetScrollY = Math.min(S4, scrollState.targetScrollY + dy * (window.innerWidth <= 640 ? 1.55 : 1.0));
         if (views.gallery.instance && !views.gallery.instance.introFinished && scrollState.targetScrollY > 30) {
           views.gallery.instance.skipIntro();
         }
       } else if (dy < 0) {
-        scrollState.targetScrollY = Math.max(minY(), scrollState.targetScrollY + dy * (window.innerWidth <= 640 ? 1.8 : 1.2));
+        scrollState.targetScrollY = Math.max(minY(), scrollState.targetScrollY + dy * (window.innerWidth <= 640 ? 1.55 : 1.0));
       }
     }, { passive: true });
 
