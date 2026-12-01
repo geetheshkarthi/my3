@@ -53,9 +53,6 @@ function AboutWords() {
           {WORDS.map((w, i) => <li key={w} style={{ "--i": i } as CSSProperties}>{w}</li>)}
         </ul>
       </section>
-      <section className="abw-fin">
-        <h2>together.</h2>
-      </section>
     </div>
   );
 }
