@@ -62,7 +62,7 @@ function About() {
     <main>
       <AboutWords />
 
-      <section className="px-6 text-center md:px-10">
+      <section className="theme-cream-scope bg-background px-6 py-20 text-center md:px-10 md:py-32">
         <p className="font-display text-[32px] tracking-[-0.04em] text-primary md:text-[66px]">What Drives Us</p>
         <h2 className="mx-auto mt-6 max-w-[1200px] text-[40px] leading-[0.95] md:text-[90px]">Creativity Gives It Direction. Technology Gives It Possibility. Strategy Gives It Purpose.</h2>
         <p className="mx-auto mt-8 max-w-[720px]">A beautiful website without functionality is incomplete. Marketing without a clear strategy is inefficient. And a brand without a distinct identity struggles to stand apart. That's why we approach every engagement with a broader perspective.</p>
