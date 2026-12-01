@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { values } from "@/content/site";
 import { useEffect, useRef, type CSSProperties } from "react";
+import { FogHero } from "@/components/site/FogHero";
 import { orangeH, PillButton, sec, StackCards } from "@/components/site/ui";
 
 export const Route = createFileRoute("/about")({
@@ -45,9 +46,7 @@ function AboutWords() {
   }, []);
   return (
     <div className="abw" data-blur-managed>
-      <header className="abw-head">
-        <h1><span>Built on a Different Perspective.</span> <span>Driven by a Bigger Vision.</span></h1>
-      </header>
+      <FogHero />
       <section className="abw-words">
         <h2><span aria-hidden="true">we&nbsp;</span><span className="sr-only">We design, develop, brand, market, automate and grow businesses.</span></h2>
         <ul ref={list} aria-hidden="true" style={{ "--count": WORDS.length } as CSSProperties}>
