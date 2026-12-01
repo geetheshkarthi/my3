@@ -2487,6 +2487,10 @@
         this.canvas = document.getElementById('ribbon-gl');
         this.l1 = document.getElementById('ribbon-l1');
         this.l2 = document.getElementById('ribbon-l2');
+        if (INTRO) {   // the intro shows the ribbon on its own, without the FEATURED / WEBSITES headline
+          this.l1?.remove(); this.l2?.remove();
+          this.l1 = this.l2 = null;
+        }
         this.cap = document.getElementById('ribbon-cap');
         this.glow = document.getElementById('ribbon-glow');
         this.rule = document.getElementById('ribbon-rule');
