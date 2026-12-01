@@ -845,10 +845,12 @@ body { overflow-x: clip; }
 html[data-theme="light"] .abw { --abw-l: 58%; }
 .abw-head { display: flex; align-items: center; min-height: 100svh; padding: 7rem 1.5rem 3rem; }
 .abw-head h1 {
-  margin: 0; font-size: clamp(3.4rem, 12vw, 12rem); line-height: 0.85; font-weight: 400; letter-spacing: -0.05em;
+  margin: 0; font-size: clamp(2.6rem, 6.9vw, 9rem); line-height: 0.95; font-weight: 400; letter-spacing: -0.05em;
   background: linear-gradient(var(--foreground) 60%, color-mix(in oklch, var(--background), var(--foreground) 30%));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+.abw-head h1 span { display: block; }
+@media (min-width: 768px) { .abw-head h1 span { white-space: nowrap; } }
 .abw-words { display: flex; width: 100%; padding-left: 1.5rem; font-size: var(--abw-size); line-height: 1.25; }
 .abw-words h2 {
   position: sticky; top: calc(50% - 0.5lh); margin: 0; height: fit-content; font-size: inherit; font-weight: 400; display: inline-block;

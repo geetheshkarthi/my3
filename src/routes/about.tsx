@@ -46,7 +46,7 @@ function AboutWords() {
   return (
     <div className="abw" data-blur-managed>
       <header className="abw-head">
-        <h1>Better digital.<br />Better business.</h1>
+        <h1><span>Built on a Different Perspective.</span> <span>Driven by a Bigger Vision.</span></h1>
       </header>
       <section className="abw-words">
         <h2><span aria-hidden="true">we&nbsp;</span><span className="sr-only">We design, develop, brand, market, automate and grow businesses.</span></h2>
