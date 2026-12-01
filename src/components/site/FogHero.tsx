@@ -1,20 +1,49 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { contact } from "@/content/site";
 
-const IMAGE = "/about/hero.avif";
+/**
+ * What sits behind the glass. A still photo fills the hero; an animation is one AVIF strip of frames
+ * (`cols` across) played in a seamless loop, centred at a size that keeps it sharp.
+ */
+type Scene =
+  | { id: string; label: string; light: boolean; kind: "image"; src: string }
+  | { id: string; label: string; light: boolean; kind: "frames"; src: string; frames: number; cols: number; fw: number; fh: number; fps: number };
+
+const SCENES: Scene[] = [
+  { id: "leaves", label: "Leaves", light: true, kind: "image", src: "/about/hero.avif" },
+  { id: "particles", label: "Particles", light: false, kind: "frames", src: "/about/sphere.avif", frames: 44, cols: 11, fw: 380, fh: 384, fps: 30 },
+  { id: "butterfly", label: "Butterfly", light: false, kind: "frames", src: "/about/butterfly.avif", frames: 53, cols: 9, fw: 375, fh: 441, fps: 30 },
+];
+const STORE = "my3-about-hero";
 
 type Pt = { x: number; y: number; t: number; w: number; gone?: number };
 type Drip = { x: number; y: number; vy: number; len: number; run: number; pause: number; w: number; t: number; life: number; path: { x: number; y: number }[] };
 
 /**
- * About hero: the picture sits behind a fogged-up window. Moving the cursor (or a finger) wipes the
- * condensation off, water runs down from the wiped streaks, rivulets trickle down the glass on their own,
- * and the fog slowly settles back over everything.
+ * About hero: a picture behind a fogged-up window. Moving the cursor (or a finger) wipes the condensation
+ * off, water runs down from the wiped streaks, rivulets trickle down the glass on their own, and the fog
+ * slowly settles back over everything. A small switcher picks what is behind the glass.
  */
 export function FogHero() {
   const box = useRef<HTMLElement>(null);
   const sharp = useRef<HTMLCanvasElement>(null);
   const fogged = useRef<HTMLCanvasElement>(null);
+  const [sceneId, setSceneId] = useState(SCENES[0]!.id);
+  const scene = SCENES.find((s) => s.id === sceneId) ?? SCENES[0]!;
+
+  // remember the visitor's pick (per browser)
+  useEffect(() => {
+    try { const v = localStorage.getItem(STORE); if (v && SCENES.some((s) => s.id === v)) setSceneId(v); } catch { /* storage blocked */ }
+  }, []);
+  const choose = (id: string) => { setSceneId(id); try { localStorage.setItem(STORE, id); } catch { /* storage blocked */ } };
+
+  // the header turns light over the light photo (see Header in ui.tsx)
+  useEffect(() => {
+    const html = document.documentElement;
+    if (scene.light) html.dataset["aboutHeroLight"] = "1"; else delete html.dataset["aboutHeroLight"];
+    window.dispatchEvent(new Event("scroll"));
+    return () => { delete html.dataset["aboutHeroLight"]; window.dispatchEvent(new Event("scroll")); };
+  }, [scene.light]);
 
   useEffect(() => {
     const el = box.current, sc = sharp.current, fc = fogged.current;
@@ -23,9 +52,10 @@ export function FogHero() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = window.matchMedia("(pointer: fine)").matches;
 
-    const fog = document.createElement("canvas"), fgx = fog.getContext("2d")!;    // blurred, misted picture with droplets
-    const mask = document.createElement("canvas"), mx = mask.getContext("2d")!;  // where the glass has been wiped (third resolution)
-    let W = 0, H = 0, dpr = 1, img: HTMLImageElement | null = null;
+    const beads = document.createElement("canvas"), bgx = beads.getContext("2d")!;  // milky haze + beads of condensation (drawn once)
+    const soft = document.createElement("canvas"), sfx = soft.getContext("2d")!;    // the picture small and blurred: what shows through the mist
+    const mask = document.createElement("canvas"), mx = mask.getContext("2d")!;     // where the glass has been wiped (third resolution)
+    let W = 0, H = 0, dpr = 1, img: HTMLImageElement | null = null, shown = -1;
     let pts: Pt[] = [];          // the wiping stroke, newest last; a gap in time starts a new stroke
     let drips: Drip[] = [];
     let raf = 0, visible = true, last = performance.now(), nextRivulet = 0;
@@ -35,40 +65,52 @@ export function FogHero() {
     const DRIP_LIFE = 6.5;                 // drip trails last longer than the wipe itself
     const now = () => performance.now() / 1000;
 
-    // fit the picture like object-fit: cover; `bleed` grows it past the edges so a blur doesn't fade them out
-    const cover = (ctx: CanvasRenderingContext2D, w: number, h: number, bleed = 0) => {
+    // draw the picture (or frame `f` of the animation) into a w x h area
+    const drawPicture = (ctx: CanvasRenderingContext2D, f: number, w: number, h: number) => {
       if (!img) return;
-      const s = Math.max((w + bleed * 2) / img.naturalWidth, (h + bleed * 2) / img.naturalHeight);
-      const iw = img.naturalWidth * s, ih = img.naturalHeight * s;
-      ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+      if (scene.kind === "image") {
+        const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        const iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+        ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+      } else {
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+        const ph = Math.min(h * 0.98, w * 1.05), pw = ph * (scene.fw / scene.fh);
+        ctx.drawImage(img, (f % scene.cols) * scene.fw, Math.floor(f / scene.cols) * scene.fh, scene.fw, scene.fh, (w - pw) / 2, (h - ph) / 2 + h * 0.02, pw, ph);
+      }
     };
 
-    // paint the clear picture and the fogged copy (blur, milky haze, thousands of beads of condensation)
-    const paint = () => {
+    // one frame: sharp behind the glass, and a small blurred copy for the fogged glass
+    const paintPicture = (f: number) => {
       if (!img || !W) return;
       sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      sctx.filter = "contrast(1.06)";
-      cover(sctx, W, H);
+      sctx.filter = scene.light ? "contrast(1.06)" : "none";
+      drawPicture(sctx, f, W, H);
       sctx.filter = "none";
+      // drawn 4% oversized about the centre, so the blur doesn't fade out (and show the sharp picture) at the edges
+      sfx.setTransform((soft.width / W) * 1.04, 0, 0, (soft.height / H) * 1.04, -soft.width * 0.02, -soft.height * 0.02);
+      sfx.filter = scene.light ? "blur(2px) brightness(1.04) contrast(0.85)" : "blur(2px) brightness(1.25)";
+      drawPicture(sfx, f, W, H);
+      sfx.filter = "none";
+    };
 
-      fgx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      fgx.clearRect(0, 0, W, H);
-      const blur = Math.round(Math.max(W, H) / 70);
-      fgx.filter = `blur(${blur}px) brightness(1.04) contrast(0.85)`;
-      cover(fgx, W, H, blur * 3);
-      fgx.filter = "none";
-      fgx.fillStyle = "rgba(250, 248, 242, 0.3)";
-      fgx.fillRect(0, 0, W, H);
-      // beads: dark refracted body, bright rim on top, a pin of light
+    // the haze and the thousands of beads never change, so they are drawn once
+    const paintBeads = () => {
+      if (!W) return;
+      bgx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bgx.clearRect(0, 0, W, H);
+      bgx.fillStyle = scene.light ? "rgba(250, 248, 242, 0.3)" : "rgba(165, 174, 178, 0.13)";
+      bgx.fillRect(0, 0, W, H);
       const n = Math.round((W * H) / 260);
       for (let i = 0; i < n; i++) {
         const x = Math.random() * W, y = Math.random() * H;
         const r = Math.random() < 0.88 ? 0.5 + Math.random() * 1.6 : 1.8 + Math.random() * 2.6;
-        fgx.beginPath(); fgx.ellipse(x, y, r, r * (0.8 + Math.random() * 0.3), 0, 0, Math.PI * 2);
-        fgx.fillStyle = `rgba(40, 42, 38, ${0.16 + Math.random() * 0.16})`; fgx.fill();
+        bgx.beginPath(); bgx.ellipse(x, y, r, r * (0.8 + Math.random() * 0.3), 0, 0, Math.PI * 2);
+        bgx.fillStyle = scene.light ? `rgba(40, 42, 38, ${0.16 + Math.random() * 0.16})` : `rgba(6, 8, 10, ${0.3 + Math.random() * 0.25})`;
+        bgx.fill();
         if (r > 1.1) {
-          fgx.beginPath(); fgx.arc(x, y - r * 0.35, r * 0.55, Math.PI * 1.1, Math.PI * 1.9);
-          fgx.strokeStyle = "rgba(255, 255, 255, 0.75)"; fgx.lineWidth = Math.max(0.6, r * 0.3); fgx.stroke();
+          bgx.beginPath(); bgx.arc(x, y - r * 0.35, r * 0.55, Math.PI * 1.1, Math.PI * 1.9);
+          bgx.strokeStyle = scene.light ? "rgba(255, 255, 255, 0.75)" : "rgba(235, 240, 240, 0.38)";
+          bgx.lineWidth = Math.max(0.6, r * 0.3); bgx.stroke();
         }
       }
     };
@@ -77,10 +119,12 @@ export function FogHero() {
       const r = el.getBoundingClientRect();
       W = Math.round(r.width); H = Math.round(r.height);
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      for (const c of [sc, fc, fog]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+      for (const c of [sc, fc, beads]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+      soft.width = Math.max(1, Math.round(W / 6)); soft.height = Math.max(1, Math.round(H / 6));
       sc.style.width = fc.style.width = `${W}px`; sc.style.height = fc.style.height = `${H}px`;
       mask.width = Math.round(W / 3); mask.height = Math.round(H / 3);
-      paint();
+      paintBeads();
+      shown = -1;
     };
 
     const brush = () => Math.min(95, Math.max(46, W * 0.05));
@@ -162,13 +206,18 @@ export function FogHero() {
         mx.beginPath(); mx.arc(d.x, d.y, d.w * 1.7, 0, Math.PI * 2); mx.fill();
       }
 
+      // the animation keeps playing (30 frames a second, looping); a photo is painted once
+      const f = scene.kind === "frames" && !reduce ? Math.floor(t * scene.fps) % scene.frames : 0;
+      if (f !== shown) { paintPicture(f); shown = f; }
+
       // fogged glass with the wiped parts cut out, over the clear picture
       fctx.setTransform(1, 0, 0, 1, 0, 0);
       fctx.globalCompositeOperation = "source-over";
       fctx.clearRect(0, 0, fc.width, fc.height);
-      fctx.drawImage(fog, 0, 0);
-      fctx.globalCompositeOperation = "destination-out";
       fctx.imageSmoothingEnabled = true;
+      fctx.drawImage(soft, 0, 0, fc.width, fc.height);
+      fctx.drawImage(beads, 0, 0);
+      fctx.globalCompositeOperation = "destination-out";
       fctx.drawImage(mask, 0, 0, fc.width, fc.height);
       fctx.globalCompositeOperation = "source-over";
 
@@ -185,21 +234,20 @@ export function FogHero() {
       if (fine || reduce) return;
       const a = [W * 0.18, H * 0.42], b = [W * 0.55, H * 0.62], c = [W * 0.86, H * 0.38];
       let k = 0; const N = 42;
-      const id = window.setInterval(() => {
+      demoTimer = window.setInterval(() => {
         const s = k / N;
         const x = s < 0.5 ? a[0]! + (b[0]! - a[0]!) * s * 2 : b[0]! + (c[0]! - b[0]!) * (s - 0.5) * 2;
         const y = s < 0.5 ? a[1]! + (b[1]! - a[1]!) * s * 2 : b[1]! + (c[1]! - b[1]!) * (s - 0.5) * 2;
         wipe(x, y);
-        if (++k > N) window.clearInterval(id);
+        if (++k > N) window.clearInterval(demoTimer);
       }, 22);
-      return id;
     };
 
-    let demoId: number | undefined;
+    let demoDelay: number | undefined, demoTimer: number | undefined;
     const image = new Image();
     image.decoding = "async";
-    image.onload = () => { img = image; size(); wake(); demoId = window.setTimeout(demo, 700); };
-    image.src = IMAGE;
+    image.onload = () => { img = image; size(); wake(); demoDelay = window.setTimeout(demo, 700); };
+    image.src = scene.src;
     size();
 
     const ro = new ResizeObserver(() => { size(); wake(); });
@@ -210,15 +258,17 @@ export function FogHero() {
     el.addEventListener("touchstart", onTouch, { passive: true });
     el.addEventListener("touchmove", onTouch, { passive: true });
     return () => {
-      ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); window.clearTimeout(demoId);
+      ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf);
+      window.clearTimeout(demoDelay); window.clearInterval(demoTimer);
+      image.onload = null;
       el.removeEventListener("pointermove", onPointer);
       el.removeEventListener("touchstart", onTouch);
       el.removeEventListener("touchmove", onTouch);
     };
-  }, []);
+  }, [scene]);
 
   return (
-    <section ref={box} className="fog-hero">
+    <section ref={box} className={`fog-hero ${scene.light ? "light" : ""}`}>
       <canvas ref={sharp} className="fog-layer" aria-hidden="true" />
       <canvas ref={fogged} className="fog-layer" aria-hidden="true" />
       <div className="fog-ui">
@@ -229,6 +279,11 @@ export function FogHero() {
           <ul><li>Hyderabad</li><li>Bangalore</li><li><a href={`mailto:${contact.email}`}>{contact.email}</a></li></ul>
         </div>
         <p className="fog-foot fog-foot-l">© {new Date().getFullYear()} My3 Digital</p>
+        <div className="fog-pick" role="group" aria-label="Background">
+          {SCENES.map((s) => (
+            <button key={s.id} type="button" onClick={() => choose(s.id)} aria-pressed={s.id === scene.id} className={s.id === scene.id ? "on" : ""}>{s.label}</button>
+          ))}
+        </div>
         <p className="fog-word" aria-hidden="true">My3 Digital</p>
       </div>
     </section>

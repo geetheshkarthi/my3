@@ -86,8 +86,8 @@ export function Header() {
   useEffect(() => {
     const on = () => {
       setOverHero(pathname === "/" && window.scrollY < window.innerHeight * 1.1);
-      // the About hero is a light photo, so the header goes light while it is behind it
-      setOverFog(pathname === "/about" && window.scrollY < window.innerHeight - 80);
+      // the About hero can show a light photo (FogHero sets the flag); the header goes light over it
+      setOverFog(pathname === "/about" && document.documentElement.dataset["aboutHeroLight"] === "1" && window.scrollY < window.innerHeight - 80);
     };
     on();
     window.addEventListener("scroll", on, { passive: true });
