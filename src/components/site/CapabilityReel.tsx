@@ -42,7 +42,7 @@ export function CapabilityReel() {
   }, []);
 
   return (
-    <section ref={secRef} id="services" className="cap theme-cream-scope" aria-labelledby="cap-heading" style={{ height: `${N * 90 + 40}svh` }}>
+    <section ref={secRef} id="services" className="cap" aria-labelledby="cap-heading" style={{ height: `${N * 90 + 40}svh` }}>
       <div className="cap-pin">
         <h2 id="cap-heading" className="cap-title">Our Capabilities</h2>
         {capabilities.map(([title, text, tags], i) => (
