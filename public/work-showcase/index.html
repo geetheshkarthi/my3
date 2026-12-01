@@ -1359,6 +1359,12 @@
     window.scrollState = scrollState;
     // intro: you scroll the ribbon from its opening frame (never back before it) to the hand-over point
     const minY = () => (INTRO ? S3 + ribbonDist * RIB_START : S3);
+    // intro: every wheel / swipe step becomes one GSAP tween toward the new target; a new step takes over
+    // the running tween from wherever it is, so the ribbon glides continuously with no stepping
+    function glideTo(duration) {
+      if (!INTRO) return;
+      gsap.to(scrollState, { currentScrollY: scrollState.targetScrollY, duration, ease: 'power3.out', overwrite: true });
+    }
 
     function updateMaxScroll() {
       H = Math.max(500, window.innerHeight * 1.0);
@@ -1377,11 +1383,14 @@
     window.addEventListener('resize', updateMaxScroll);
 
     function updateScrollLoop() {
-      requestAnimationFrame(updateScrollLoop);
+      // intro: runs on gsap.ticker (see startup), right after GSAP has moved currentScrollY for this frame
+      if (!INTRO) requestAnimationFrame(updateScrollLoop);
 
-      // Smooth physics lerp
+      // Smooth physics lerp (the intro glides with GSAP tweens instead: see glideTo)
       const diff = scrollState.targetScrollY - scrollState.currentScrollY;
-      if (Math.abs(diff) > 0.05) {
+      if (INTRO) {
+        // nothing: GSAP owns currentScrollY
+      } else if (Math.abs(diff) > 0.05) {
         scrollState.currentScrollY += diff * (window.innerWidth <= 640 ? 0.10 : 0.075);   // easing toward the target: lower = smoother glide
       } else {
         scrollState.currentScrollY = scrollState.targetScrollY;
@@ -1505,11 +1514,13 @@
       const dy = e.deltaY;
       if (dy > 0) {
         scrollState.targetScrollY = Math.min(S4, scrollState.targetScrollY + dy * 0.8);
+        glideTo(1.1);
         if (views.gallery.instance && !views.gallery.instance.introFinished && scrollState.targetScrollY > 30) {
           views.gallery.instance.skipIntro();
         }
       } else if (dy < 0) {
         scrollState.targetScrollY = Math.max(minY(), scrollState.targetScrollY + dy * 0.8);
+        glideTo(1.1);
       }
     }, { passive: true });
 
@@ -1548,11 +1559,13 @@
 
       if (dy > 0) {
         scrollState.targetScrollY = Math.min(S4, scrollState.targetScrollY + dy * (window.innerWidth <= 640 ? 1.55 : 1.0));
+        glideTo(0.7);
         if (views.gallery.instance && !views.gallery.instance.introFinished && scrollState.targetScrollY > 30) {
           views.gallery.instance.skipIntro();
         }
       } else if (dy < 0) {
         scrollState.targetScrollY = Math.max(minY(), scrollState.targetScrollY + dy * (window.innerWidth <= 640 ? 1.55 : 1.0));
+        glideTo(0.7);
       }
     }, { passive: true });
 
@@ -1562,6 +1575,7 @@
       if (performance.now() - lastTouchT < 120 && Math.abs(touchVel) > 0.05) {
         const fling = touchVel * (window.innerWidth <= 640 ? 520 : 300);
         scrollState.targetScrollY = Math.max(minY(), Math.min(S4, scrollState.targetScrollY + fling));
+        glideTo(1.2);
       }
       touchVel = 0;
     });
@@ -2998,7 +3012,7 @@
         this.W = window.innerWidth;
         this.H = window.innerHeight;
         this.asp = this.W / this.H;
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, INTRO ? 1.5 : 2));
         this.renderer.setSize(this.W, this.H, false);
         this.camera.aspect = this.asp;
         this.camera.fov = this.asp < 16 / 9 ? Math.atan(0.561 / this.asp) * 360 / Math.PI : this.FOV;
@@ -3222,7 +3236,7 @@
 
       loop() {
         if (!this.isRunning) return;
-        requestAnimationFrame(this.loop.bind(this));
+        if (!INTRO) requestAnimationFrame(this.loop.bind(this));   // intro: drawn from gsap.ticker, in step with the scroll tween
 
         this.currentP = this.targetP;
 
@@ -4304,12 +4318,13 @@
     // -------------------------------------------------------------
     document.addEventListener('DOMContentLoaded', async () => {
       updateMaxScroll();
-      updateScrollLoop();
+      if (INTRO) gsap.ticker.add(updateScrollLoop); else updateScrollLoop();
 
       // Initialize Work / Ribbon view
       await initView('work');
       views.work.el.classList.add('is-active');
       views.work.instance.start();
+      if (INTRO) gsap.ticker.add(() => views.work.instance.loop());   // after updateScrollLoop, same frame
 
       const initialHash = window.location.hash.replace('#', '') || 'gallery';
       // Only the websites ribbon is shown: start (and stay) at its beginning
