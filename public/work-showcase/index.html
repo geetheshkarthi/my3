@@ -1322,7 +1322,10 @@
     // page, which then swaps this out for its own content.
     const INTRO = new URLSearchParams(location.search).has('intro') && window.parent !== window;
     window.__INTRO = INTRO;
-    const RIB_END = 0.645;   // the last card has left the ribbon here (render(): RIB_B = 0.63)
+    const INTRO_IMAGES = ['tejas-infra-one', 'olive-oak', 'habaene', 'nammaswathu', 'ordient-infra', 'infratradehub', 'ordient-ventures', 'bangalore-puppy-farm', 'pestcat', 'shivabakthi', 'siri-trader'];
+    const RIB_END = 0.535;   // hand over while the tail of the ribbon is still sweeping off the top right
+    const RIB_START = 0.267;  // opening frame: the headline split across the middle, the ribbon rising from the bottom left
+    const RIB_PLAY = 4.5;    // seconds the ribbon takes to roll through on its own
     let introDone = false;
 
     let H = Math.max(500, window.innerHeight * 1.0);
@@ -1484,6 +1487,7 @@
 
     // Global wheel handler: dragging alone rolls sphere; wheel scrolls vertically through sections
     window.addEventListener('wheel', (e) => {
+      if (INTRO) return;   // the intro plays by itself
       if (views.gallery.instance && views.gallery.instance.expandedPlane) return;
 
       const dy = e.deltaY;
@@ -1506,6 +1510,7 @@
     let isTouching = false;
 
     window.addEventListener('touchstart', (e) => {
+      if (INTRO) return;
       if (views.gallery.instance && views.gallery.instance.expandedPlane) return;
       if (e.touches.length > 0) {
         touchStartX = e.touches[0].clientX;
@@ -2632,6 +2637,42 @@
           }
         `;
 
+        // intro: the cards show the same still images as the projects list (no videos to decode, so it stays smooth)
+        if (INTRO) {
+          const loader = new THREE.TextureLoader();
+          const loads = [];
+          this.cards = this.WORK_DATA.map(([title], i) => {
+            const geo = new THREE.PlaneGeometry(1, 1, this.NX, this.NY);
+            const mat = new THREE.ShaderMaterial({
+              vertexShader: vs, fragmentShader: fs, transparent: true, side: THREE.DoubleSide,
+              uniforms: {
+                map: { value: null }, cover: { value: new THREE.Vector2(1, 1) },
+                aspect: { value: this.CARD_W / this.CARD_H }, ready: { value: 0.0 }, radius: { value: 0.018 }
+              }
+            });
+            loads.push(new Promise((done) => {
+              loader.load(`/work-images/${INTRO_IMAGES[i]}.avif`, (tex) => {
+                tex.colorSpace = THREE.SRGBColorSpace;
+                tex.minFilter = THREE.LinearMipmapLinearFilter;
+                tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+                const ia = tex.image.width / tex.image.height, ca = this.CARD_W / this.CARD_H;
+                mat.uniforms.cover.value.set(ia > ca ? ca / ia : 1, ia > ca ? 1 : ia / ca);
+                mat.uniforms.map.value = tex;
+                mat.uniforms.ready.value = 1.0;
+                this.renderer.initTexture(tex);   // upload now, not on the first frame it appears
+                done();
+              }, undefined, done);
+            }));
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.frustumCulled = false;
+            mesh.visible = false;
+            this.scene.add(mesh);
+            return { i, title, v: null, tex: null, media: null, geo, mat, mesh, rect: null };
+          });
+          this.ready = Promise.all(loads);
+          return;
+        }
+
         this.cards = this.WORK_DATA.map(([title, src, poster], i) => {
           const media = mediaCache.getMedia(src, poster);
           const v = media.video;
@@ -3167,7 +3208,9 @@
         this.currentP = this.targetP;
 
         // Play visible videos, pause hidden ones
-        if (this.currentP > 0.05) {
+        if (INTRO) {
+          // stills only
+        } else if (this.currentP > 0.05) {
           for (const c of this.cards) {
             if (c.mesh.visible && c.v.paused) {
               c.v.play().catch(() => {});
@@ -4252,6 +4295,21 @@
       const initialHash = window.location.hash.replace('#', '') || 'gallery';
       // Only the websites ribbon is shown: start (and stay) at its beginning
       scrollState.targetScrollY = scrollState.currentScrollY = S3;
+
+      if (INTRO) {
+        // open on the headline frame, wait for the images, then roll the ribbon through with one GSAP tween
+        const at = (p) => { scrollState.targetScrollY = scrollState.currentScrollY = S3 + ribbonDist * p; };
+        at(RIB_START);
+        await Promise.race([views.work.instance.ready, new Promise((r) => setTimeout(r, 4000))]);
+        const play = { p: RIB_START };
+        gsap.to(play, {
+          p: RIB_END + 0.004,
+          duration: prefersReducedMotion ? 2 : RIB_PLAY,
+          delay: 0.35,
+          ease: 'sine.in',          // eases off the opening frame, then keeps its pace until the last card is gone
+          onUpdate: () => at(play.p)
+        });
+      }
     });
   </script>
 </body>
