@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import { contact } from "@/content/site";
 
-const IMAGE = "/services-media/stitch-digital-marketing.jpg";
+const IMAGE = "/about/hero.avif";
 
-type Pt = { x: number; y: number; t: number; w: number };
+type Pt = { x: number; y: number; t: number; w: number; gone?: number };
 type Drip = { x: number; y: number; vy: number; len: number; run: number; pause: number; w: number; t: number; life: number; path: { x: number; y: number }[] };
 
 /**
@@ -31,12 +31,14 @@ export function FogHero() {
     let raf = 0, visible = true, last = performance.now(), nextRivulet = 0;
 
     const HOLD = 1.7, FADE = 2.4;          // seconds a wipe stays clear, then how long the fog takes to come back
+    const MIST = 0.55;                     // once a new wipe starts, the earlier one mists over this quickly
     const DRIP_LIFE = 6.5;                 // drip trails last longer than the wipe itself
     const now = () => performance.now() / 1000;
 
-    const cover = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+    // fit the picture like object-fit: cover; `bleed` grows it past the edges so a blur doesn't fade them out
+    const cover = (ctx: CanvasRenderingContext2D, w: number, h: number, bleed = 0) => {
       if (!img) return;
-      const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const s = Math.max((w + bleed * 2) / img.naturalWidth, (h + bleed * 2) / img.naturalHeight);
       const iw = img.naturalWidth * s, ih = img.naturalHeight * s;
       ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
     };
@@ -45,16 +47,17 @@ export function FogHero() {
     const paint = () => {
       if (!img || !W) return;
       sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      sctx.filter = "brightness(0.82) contrast(1.08)";
+      sctx.filter = "contrast(1.06)";
       cover(sctx, W, H);
       sctx.filter = "none";
 
       fgx.setTransform(dpr, 0, 0, dpr, 0, 0);
       fgx.clearRect(0, 0, W, H);
-      fgx.filter = `blur(${Math.round(Math.max(W, H) / 70)}px) brightness(1.18) saturate(0.75)`;
-      cover(fgx, W, H);
+      const blur = Math.round(Math.max(W, H) / 70);
+      fgx.filter = `blur(${blur}px) brightness(1.04) contrast(0.85)`;
+      cover(fgx, W, H, blur * 3);
       fgx.filter = "none";
-      fgx.fillStyle = "rgba(190, 200, 205, 0.16)";
+      fgx.fillStyle = "rgba(250, 248, 242, 0.3)";
       fgx.fillRect(0, 0, W, H);
       // beads: dark refracted body, bright rim on top, a pin of light
       const n = Math.round((W * H) / 260);
@@ -62,10 +65,10 @@ export function FogHero() {
         const x = Math.random() * W, y = Math.random() * H;
         const r = Math.random() < 0.88 ? 0.5 + Math.random() * 1.6 : 1.8 + Math.random() * 2.6;
         fgx.beginPath(); fgx.ellipse(x, y, r, r * (0.8 + Math.random() * 0.3), 0, 0, Math.PI * 2);
-        fgx.fillStyle = `rgba(10, 14, 16, ${0.28 + Math.random() * 0.22})`; fgx.fill();
+        fgx.fillStyle = `rgba(40, 42, 38, ${0.16 + Math.random() * 0.16})`; fgx.fill();
         if (r > 1.1) {
           fgx.beginPath(); fgx.arc(x, y - r * 0.35, r * 0.55, Math.PI * 1.1, Math.PI * 1.9);
-          fgx.strokeStyle = "rgba(235, 240, 240, 0.35)"; fgx.lineWidth = Math.max(0.6, r * 0.3); fgx.stroke();
+          fgx.strokeStyle = "rgba(255, 255, 255, 0.75)"; fgx.lineWidth = Math.max(0.6, r * 0.3); fgx.stroke();
         }
       }
     };
@@ -91,6 +94,8 @@ export function FogHero() {
       const t = now(), w = brush();
       const prev = pts[pts.length - 1];
       if (prev && t - prev.t < 0.12 && Math.hypot(x - prev.x, y - prev.y) < 3) return;
+      // a fresh stroke: the glass mists straight back over the earlier wipes
+      if (prev && t - prev.t >= 0.12) for (const p of pts) p.gone ??= t;
       pts.push({ x, y, t, w });
       if (!reduce && prev && t - prev.t < 0.12) {
         const d = Math.hypot(x - prev.x, y - prev.y);
@@ -102,6 +107,7 @@ export function FogHero() {
     };
 
     const alphaAt = (age: number, hold: number, fade: number) => (age < hold ? 1 : Math.max(0, 1 - (age - hold) / fade));
+    const wiped = (p: Pt, t: number) => alphaAt(t - p.t, HOLD, FADE) * (p.gone == null ? 1 : Math.max(0, 1 - (t - p.gone) / MIST));
 
     const frame = () => {
       raf = 0;
@@ -126,7 +132,7 @@ export function FogHero() {
         if (Math.hypot(d.x - lp.x, d.y - lp.y) > 3) d.path.push({ x: d.x, y: d.y });
         if (Math.random() < dt * 1.6) { d.pause = 0.15 + Math.random() * 0.6; d.vy = 0; }
       }
-      pts = pts.filter((p) => t - p.t < HOLD + FADE);
+      pts = pts.filter((p) => t - p.t < HOLD + FADE && (p.gone == null || t - p.gone < MIST));
       drips = drips.filter((d) => t - d.t < d.life + 1.5);
 
       // build the wipe mask (third resolution, so its edges come out soft when scaled up)
@@ -136,12 +142,12 @@ export function FogHero() {
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1]!, b = pts[i]!;
         if (b.t - a.t > 0.12) continue;
-        mx.strokeStyle = `rgba(0,0,0,${alphaAt(t - b.t, HOLD, FADE)})`;
+        mx.strokeStyle = `rgba(0,0,0,${wiped(b, t)})`;
         mx.lineWidth = b.w;
         mx.beginPath(); mx.moveTo(a.x, a.y); mx.lineTo(b.x, b.y); mx.stroke();
       }
       for (const p of pts) {   // single taps / the ends of strokes
-        mx.fillStyle = `rgba(0,0,0,${alphaAt(t - p.t, HOLD, FADE) * 0.9})`;
+        mx.fillStyle = `rgba(0,0,0,${wiped(p, t) * 0.9})`;
         mx.beginPath(); mx.arc(p.x, p.y, p.w / 2, 0, Math.PI * 2); mx.fill();
       }
       for (const d of drips) {
@@ -223,7 +229,6 @@ export function FogHero() {
           <ul><li>Hyderabad</li><li>Bangalore</li><li><a href={`mailto:${contact.email}`}>{contact.email}</a></li></ul>
         </div>
         <p className="fog-foot fog-foot-l">© {new Date().getFullYear()} My3 Digital</p>
-        <p className="fog-foot fog-foot-r">About</p>
         <p className="fog-word" aria-hidden="true">My3 Digital</p>
       </div>
     </section>

@@ -152,6 +152,16 @@ html[data-theme="light"] {
   --ring: oklch(0.58 0.14 235);
 }
 
+/* Header over the About hero's light photo */
+.theme-fog-scope {
+  --background: #eeebe3;
+  --foreground: #141412;
+  --strong: #141412;
+  --primary: oklch(0.5 0.14 235);
+  --primary-foreground: #fff;
+  color: var(--foreground);
+}
+
 /* Keeps a section dark (e.g. the spaceship hero) even when the light theme is on */
 .theme-dark-scope {
   --background: oklch(0 0 0);
@@ -837,13 +847,13 @@ body { overflow-x: clip; }
   --abw-start: 200;            /* starts and ends near the brand blue */
   --abw-end: 560;
   --abw-l: 75%;
-  --abw-size: clamp(2.6rem, 7vw, 7.5rem);
+  --abw-size: clamp(2.6rem, 13vw, 17rem);
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: -0.04em;
 }
 html[data-theme="light"] .abw { --abw-l: 58%; }
-.abw-words { display: flex; width: 100%; padding-left: 1.5rem; font-size: var(--abw-size); line-height: 1.25; }
+.abw-words { display: flex; width: 100%; padding-left: 1.5rem; font-size: var(--abw-size); line-height: 1.1; white-space: nowrap; }
 .abw-words h2 {
   position: sticky; top: calc(50% - 0.5lh); margin: 0; height: fit-content; font-size: inherit; font-weight: 400; display: inline-block;
 }
@@ -872,28 +882,28 @@ html[data-theme="light"] .abw { --abw-l: 58%; }
 }
 @media (prefers-reduced-motion: reduce) { .abw-words li { opacity: 1 !important; animation: none !important; } }
 @media (min-width: 768px) {
-  .abw-words { padding-left: 5rem; }
+  .abw-words { padding-left: 2.5rem; }
 }
 
 /* ---------- About hero: fogged-up window you can wipe ---------- */
-.fog-hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: #0b0d0e; color: #f3f1ea; cursor: default; }
+.fog-hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: #eeebe3; color: #141412; cursor: default; }
 .fog-layer { position: absolute; inset: 0; display: block; }
 .fog-ui { position: absolute; inset: 0; pointer-events: none; padding: 7.5rem 1.5rem 0; }
 .fog-ui a { pointer-events: auto; }
-.fog-title { margin: 0; font-family: var(--font-display); font-weight: 400; letter-spacing: -0.035em; font-size: clamp(1.9rem, 3.4vw, 3.6rem); line-height: 1.02; }
+.fog-title { margin: 0; color: #141412; font-family: var(--font-display); font-weight: 400; letter-spacing: -0.04em; font-size: clamp(2.6rem, 5.6vw, 7rem); line-height: 1; }
 .fog-title span { display: block; }
-.fog-title span + span { color: rgba(243, 241, 234, 0.62); }
+.fog-title span + span { color: rgba(20, 20, 18, 0.55); }
 .fog-cols { display: none; }
-.fog-foot { position: absolute; bottom: calc(15.5vw + 1.25rem); margin: 0; font-family: var(--font-label); font-size: 11px; letter-spacing: 0.02em; color: rgba(243, 241, 234, 0.7); }
-.fog-foot-l { left: 1.5rem; } .fog-foot-r { right: 1.5rem; }
+.fog-foot { position: absolute; bottom: calc(15.5vw + 1.25rem); left: 1.5rem; margin: 0; font-family: var(--font-label); font-size: 11px; letter-spacing: 0.02em; color: rgba(20, 20, 18, 0.7); }
 .fog-word {
   position: absolute; left: 0; right: 0; bottom: 0; margin: 0; text-align: center; white-space: nowrap;
   font-family: var(--font-display); font-weight: 400; letter-spacing: -0.05em; line-height: 0.74;
-  font-size: 17.5vw; color: rgba(226, 226, 222, 0.62); transform: translateY(14%);
+  font-size: 17.5vw; color: rgba(20, 20, 18, 0.5); transform: translateY(14%);
 }
 @media (min-width: 768px) {
   .fog-ui { padding: 8.5rem 2.5rem 0; }
-  .fog-cols { position: absolute; top: 8.9rem; right: 2.5rem; display: flex; gap: 3.2rem; }
-  .fog-cols ul { margin: 0; padding: 0; list-style: none; font-family: var(--font-label); font-size: 11px; line-height: 1.6; color: rgba(243, 241, 234, 0.85); }
-  .fog-foot-l { left: 2.5rem; } .fog-foot-r { right: 2.5rem; }
+  .fog-title span { white-space: nowrap; }
+  .fog-cols { position: absolute; bottom: calc(15.5vw + 1rem); right: 2.5rem; display: flex; gap: 3.2rem; }
+  .fog-cols ul { margin: 0; padding: 0; list-style: none; font-family: var(--font-label); font-size: 11px; line-height: 1.6; color: rgba(20, 20, 18, 0.8); }
+  .fog-foot { left: 2.5rem; }
 }

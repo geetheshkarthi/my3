@@ -82,8 +82,13 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   const [overHero, setOverHero] = useState(false);
+  const [overFog, setOverFog] = useState(false);
   useEffect(() => {
-    const on = () => setOverHero(pathname === "/" && window.scrollY < window.innerHeight * 1.1);
+    const on = () => {
+      setOverHero(pathname === "/" && window.scrollY < window.innerHeight * 1.1);
+      // the About hero is a light photo, so the header goes light while it is behind it
+      setOverFog(pathname === "/about" && window.scrollY < window.innerHeight - 80);
+    };
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
@@ -91,7 +96,7 @@ export function Header() {
   return (
     <>
       {/* Over the dark spaceship hero the header stays dark, so the light theme never paints a white band across it */}
-      <header className={`${overHero ? "theme-dark-scope" : ""} fixed inset-x-0 top-0 z-50 flex items-center justify-between bg-gradient-to-b from-background to-transparent px-6 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))] md:px-10`}>
+      <header className={`${overHero ? "theme-dark-scope" : ""} ${overFog ? "theme-fog-scope" : ""} fixed inset-x-0 top-0 z-50 flex items-center justify-between bg-gradient-to-b from-background to-transparent px-6 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))] md:px-10`}>
         <Link to="/" aria-label="My3 Digital home"><img src={logo.url} alt="My3 Digital" className="h-11 w-auto md:h-14" /></Link>
         <nav className="hidden items-center gap-7 font-display text-[15px] font-medium lg:flex">
           {nav.map((n) => (
