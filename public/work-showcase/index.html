@@ -969,6 +969,18 @@
     .enlarge-visit[hidden] { display: none; }
   </style>
 
+  <!-- ribbon pictures: start downloading straight away, alongside the 3D code -->
+  <link rel="preload" as="fetch" crossorigin="anonymous" type="image/avif" href="/work-images/ribbon/tejas-infra-one.avif" fetchpriority="high">
+  <link rel="preload" as="fetch" crossorigin="anonymous" type="image/avif" href="/work-images/ribbon/olive-oak.avif" fetchpriority="high">
+  <link rel="preload" as="fetch" crossorigin="anonymous" type="image/avif" href="/work-images/ribbon/habaene.avif" fetchpriority="high">
+  <link rel="preload" as="fetch" crossorigin="anonymous" type="image/avif" href="/work-images/ribbon/nammaswathu.avif" fetchpriority="high">
+  <link rel="preload" as="fetch" crossorigin="anonymous" type="image/avif" href="/work-images/ribbon/ordient-infra.avif" fetchpriority="high">
+  <link rel="preload" as="fetch" crossorigin="anonymous" type="image/avif" href="/work-images/ribbon/infratradehub.avif" fetchpriority="auto">
+  <link rel="preload" as="fetch" crossorigin="anonymous" type="image/avif" href="/work-images/ribbon/ordient-ventures.avif" fetchpriority="auto">
+  <link rel="preload" as="fetch" crossorigin="anonymous" type="image/avif" href="/work-images/ribbon/bangalore-puppy-farm.avif" fetchpriority="auto">
+  <link rel="preload" as="fetch" crossorigin="anonymous" type="image/avif" href="/work-images/ribbon/pestcat.avif" fetchpriority="auto">
+  <link rel="preload" as="fetch" crossorigin="anonymous" type="image/avif" href="/work-images/ribbon/shivabakthi.avif" fetchpriority="auto">
+  <link rel="preload" as="fetch" crossorigin="anonymous" type="image/avif" href="/work-images/ribbon/siri-trader.avif" fetchpriority="auto">
   <!-- Import maps polyfill & Three.js import map -->
   <script type="importmap">
   {
@@ -1324,8 +1336,8 @@
     window.__INTRO = INTRO;
     const INTRO_IMAGES = ['tejas-infra-one', 'olive-oak', 'habaene', 'nammaswathu', 'ordient-infra', 'infratradehub', 'ordient-ventures', 'bangalore-puppy-farm', 'pestcat', 'shivabakthi', 'siri-trader'];
     const RIB_END = 0.535;   // hand over while the tail of the ribbon is still sweeping off the top right
-    const RIB_START = 0.267;  // opening frame: the headline split across the middle, the ribbon rising from the bottom left
-    const RIB_PLAY = 4.5;    // seconds the ribbon takes to roll through on its own
+    const RIB_START = 0.3377;  // opening frame: Tejas Infra One centred, facing the camera
+    const RIB_PLAY = 3.2;    // seconds the ribbon takes to roll through on its own
     let introDone = false;
 
     let H = Math.max(500, window.innerHeight * 1.0);
@@ -2643,7 +2655,9 @@
 
         // intro: the cards show the same still images as the projects list (no videos to decode, so it stays smooth)
         if (INTRO) {
-          const loader = new THREE.TextureLoader();
+          // decode the pictures off the main thread (createImageBitmap), so the animation never stalls on them
+          const bitmaps = 'createImageBitmap' in window;
+          const loader = bitmaps ? new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY' }) : new THREE.TextureLoader();
           const loads = [];
           this.cards = this.WORK_DATA.map(([title], i) => {
             const geo = new THREE.PlaneGeometry(1, 1, this.NX, this.NY);
@@ -2655,7 +2669,9 @@
               }
             });
             loads.push(new Promise((done) => {
-              loader.load(`/work-images/${INTRO_IMAGES[i]}.avif`, (tex) => {
+              loader.load(`/work-images/ribbon/${INTRO_IMAGES[i]}.avif`, (res) => {
+                const tex = bitmaps ? new THREE.Texture(res) : res;
+                if (bitmaps) { tex.flipY = false; tex.needsUpdate = true; }
                 tex.colorSpace = THREE.SRGBColorSpace;
                 tex.minFilter = THREE.LinearMipmapLinearFilter;
                 tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
@@ -4304,7 +4320,11 @@
         // open on the headline frame, wait for the images, then roll the ribbon through with one GSAP tween
         const at = (p) => { scrollState.targetScrollY = scrollState.currentScrollY = S3 + ribbonDist * p; };
         at(RIB_START);
-        await Promise.race([views.work.instance.ready, new Promise((r) => setTimeout(r, 4000))]);
+        // keep the ribbon hidden until its pictures are in, then fade it up (no empty grey cards)
+        const gl = views.work.instance.canvas;
+        gl.style.opacity = '0';
+        await Promise.race([views.work.instance.ready, new Promise((r) => setTimeout(r, 2500))]);
+        gsap.to(gl, { opacity: 1, duration: 0.35, ease: 'power1.out' });
         const play = { p: RIB_START };
         gsap.to(play, {
           p: RIB_END + 0.004,

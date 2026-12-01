@@ -9,7 +9,10 @@ export const Route = createFileRoute("/work/")({
     { property: "og:title", content: "Our Work | My3 Digital" },
     { property: "og:description", content: "Ideas brought to life. Businesses moved forward." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  ],
+  // the intro ribbon's pictures start downloading with this page, before the ribbon itself has loaded
+  links: websites.map((w, i) => ({ rel: "preload", as: "fetch", crossOrigin: "anonymous" as const, type: "image/avif", href: `/work-images/ribbon/${w.slug}.avif`, fetchPriority: i < 5 ? "high" as const : "auto" as const })),
+  }),
   component: Work,
 });
 
