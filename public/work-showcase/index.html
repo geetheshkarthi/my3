@@ -1336,7 +1336,7 @@
     window.__INTRO = INTRO;
     const INTRO_IMAGES = ['tejas-infra-one', 'olive-oak', 'habaene', 'nammaswathu', 'ordient-infra', 'infratradehub', 'ordient-ventures', 'bangalore-puppy-farm', 'pestcat', 'shivabakthi', 'siri-trader'];
     const RIB_END = 0.535;   // hand over while the tail of the ribbon is still sweeping off the top right
-    const RIB_START = 0.3377;  // opening frame: Tejas Infra One centred, facing the camera
+    const RIB_START = window.innerWidth <= 640 ? 0.322 : 0.3377;  // opening frame: Tejas Infra One centred, facing the camera (phones bend the ribbon differently)
     let introDone = false;
 
     let H = Math.max(500, window.innerHeight * 1.0);
