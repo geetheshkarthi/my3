@@ -1337,7 +1337,6 @@
     const INTRO_IMAGES = ['tejas-infra-one', 'olive-oak', 'habaene', 'nammaswathu', 'ordient-infra', 'infratradehub', 'ordient-ventures', 'bangalore-puppy-farm', 'pestcat', 'shivabakthi', 'siri-trader'];
     const RIB_END = 0.535;   // hand over while the tail of the ribbon is still sweeping off the top right
     const RIB_START = 0.3377;  // opening frame: Tejas Infra One centred, facing the camera
-    const RIB_PLAY = 3.2;    // seconds the ribbon takes to roll through on its own
     let introDone = false;
 
     let H = Math.max(500, window.innerHeight * 1.0);
@@ -1358,6 +1357,8 @@
     };
     window.views = views;
     window.scrollState = scrollState;
+    // intro: you scroll the ribbon from its opening frame (never back before it) to the hand-over point
+    const minY = () => (INTRO ? S3 + ribbonDist * RIB_START : S3);
 
     function updateMaxScroll() {
       H = Math.max(500, window.innerHeight * 1.0);
@@ -1370,8 +1371,8 @@
       S4 = 2 * H + aboutDist + ribbonDist;
       if (INTRO) S4 = S3 + ribbonDist * RIB_END;
       scrollState.maxScrollY = S4;
-      if (scrollState.targetScrollY < S3) scrollState.targetScrollY = S3;
-      if (scrollState.currentScrollY < S3) scrollState.currentScrollY = S3;
+      if (scrollState.targetScrollY < minY()) scrollState.targetScrollY = minY();
+      if (scrollState.currentScrollY < minY()) scrollState.currentScrollY = minY();
     }
     window.addEventListener('resize', updateMaxScroll);
 
@@ -1499,7 +1500,6 @@
 
     // Global wheel handler: dragging alone rolls sphere; wheel scrolls vertically through sections
     window.addEventListener('wheel', (e) => {
-      if (INTRO) return;   // the intro plays by itself
       if (views.gallery.instance && views.gallery.instance.expandedPlane) return;
 
       const dy = e.deltaY;
@@ -1509,7 +1509,7 @@
           views.gallery.instance.skipIntro();
         }
       } else if (dy < 0) {
-        scrollState.targetScrollY = Math.max(S3, scrollState.targetScrollY + dy * 0.95);
+        scrollState.targetScrollY = Math.max(minY(), scrollState.targetScrollY + dy * 0.95);
       }
     }, { passive: true });
 
@@ -1522,7 +1522,6 @@
     let isTouching = false;
 
     window.addEventListener('touchstart', (e) => {
-      if (INTRO) return;
       if (views.gallery.instance && views.gallery.instance.expandedPlane) return;
       if (e.touches.length > 0) {
         touchStartX = e.touches[0].clientX;
@@ -1553,7 +1552,7 @@
           views.gallery.instance.skipIntro();
         }
       } else if (dy < 0) {
-        scrollState.targetScrollY = Math.max(S3, scrollState.targetScrollY + dy * (window.innerWidth <= 640 ? 1.8 : 1.2));
+        scrollState.targetScrollY = Math.max(minY(), scrollState.targetScrollY + dy * (window.innerWidth <= 640 ? 1.8 : 1.2));
       }
     }, { passive: true });
 
@@ -1562,7 +1561,7 @@
       // Momentum: keep gliding in the swipe direction after the finger lifts (like native iOS/Android scrolling)
       if (performance.now() - lastTouchT < 120 && Math.abs(touchVel) > 0.05) {
         const fling = touchVel * (window.innerWidth <= 640 ? 520 : 300);
-        scrollState.targetScrollY = Math.max(S3, Math.min(S4, scrollState.targetScrollY + fling));
+        scrollState.targetScrollY = Math.max(minY(), Math.min(S4, scrollState.targetScrollY + fling));
       }
       touchVel = 0;
     });
@@ -4317,7 +4316,7 @@
       scrollState.targetScrollY = scrollState.currentScrollY = S3;
 
       if (INTRO) {
-        // open on the headline frame, wait for the images, then roll the ribbon through with one GSAP tween
+        // open on the Tejas frame; from there the visitor scrolls the ribbon through
         const at = (p) => { scrollState.targetScrollY = scrollState.currentScrollY = S3 + ribbonDist * p; };
         at(RIB_START);
         // keep the ribbon hidden until its pictures are in, then fade it up (no empty grey cards)
@@ -4325,14 +4324,6 @@
         gl.style.opacity = '0';
         await Promise.race([views.work.instance.ready, new Promise((r) => setTimeout(r, 2500))]);
         gsap.to(gl, { opacity: 1, duration: 0.35, ease: 'power1.out' });
-        const play = { p: RIB_START };
-        gsap.to(play, {
-          p: RIB_END + 0.004,
-          duration: prefersReducedMotion ? 2 : RIB_PLAY,
-          delay: 0.35,
-          ease: 'sine.in',          // eases off the opening frame, then keeps its pace until the last card is gone
-          onUpdate: () => at(play.p)
-        });
       }
     });
   </script>
