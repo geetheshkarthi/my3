@@ -137,6 +137,7 @@ function Work() {
     {intro && (
       <section className="wk-intro" onMouseEnter={() => setCursorOn(false)}>
         <iframe src="/work-showcase/index.html?intro" title="My3 Digital — selected websites" allow="autoplay; fullscreen" />
+        <p className="wk-intro-hint" aria-hidden="true">Scroll<span /></p>
       </section>
     )}
     <div ref={root} className={`wk ${loaded ? "loaded" : ""} ${active ? "active" : ""}`} hidden={intro}>
