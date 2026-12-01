@@ -831,3 +831,53 @@ body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .svs-line > span { animation: none; transform: none; }
 }
+
+/* ---------- About: "we ___." scrolling words ---------- */
+.abw {
+  --abw-start: 200;            /* starts and ends near the brand blue */
+  --abw-end: 560;
+  --abw-l: 75%;
+  --abw-size: clamp(2.6rem, 7vw, 7.5rem);
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+html[data-theme="light"] .abw { --abw-l: 58%; }
+.abw-head { display: flex; align-items: center; min-height: 100svh; padding: 7rem 1.5rem 3rem; }
+.abw-head h1 {
+  margin: 0; font-size: clamp(3.4rem, 12vw, 12rem); line-height: 0.85; font-weight: 400; letter-spacing: -0.05em;
+  background: linear-gradient(var(--foreground) 60%, color-mix(in oklch, var(--background), var(--foreground) 30%));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.abw-words { display: flex; width: 100%; padding-left: 1.5rem; font-size: var(--abw-size); line-height: 1.25; }
+.abw-words h2 {
+  position: sticky; top: calc(50% - 0.5lh); margin: 0; height: fit-content; font-size: inherit; font-weight: 400; display: inline-block;
+}
+.abw-words ul { margin: 0; padding: 0; list-style: none; --abw-step: calc((var(--abw-end) - var(--abw-start)) / (var(--count) - 1)); }
+.abw-words li:not(:last-of-type) { color: oklch(var(--abw-l) 0.2 calc(var(--abw-start) + var(--abw-step) * var(--i))); }
+.abw-words h2, .abw-words li:last-of-type, .abw-fin h2 {
+  background: linear-gradient(var(--foreground) 50%, color-mix(in oklch, var(--background), var(--foreground) 25%));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.abw-fin { display: flex; align-items: center; justify-content: center; min-height: 80svh; }
+.abw-fin h2 { margin: 0; font-size: var(--abw-size); font-weight: 400; }
+.abw-words li { opacity: 0.2; }
+@supports (animation-timeline: view()) and (animation-range: 0% 100%) {
+  .abw-words li {
+    animation: abw-brighten linear both;
+    animation-timeline: view();
+    animation-range: cover calc(50% - 1lh) calc(50% + 1lh);
+  }
+  .abw-words li:first-of-type { --abw-o0: 1; }
+  .abw-words li:last-of-type { --abw-o1: 1; }
+}
+@keyframes abw-brighten {
+  0% { opacity: var(--abw-o0, 0.2); }
+  50% { opacity: 1; filter: brightness(1.2); }
+  100% { opacity: var(--abw-o1, 0.2); }
+}
+@media (prefers-reduced-motion: reduce) { .abw-words li { opacity: 1 !important; animation: none !important; } }
+@media (min-width: 768px) {
+  .abw-head { padding-inline: 2.5rem; }
+  .abw-words { padding-left: 5rem; }
+}

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { values } from "@/content/site";
-import { orangeH, PageHero, PillButton, sec, StackCards } from "@/components/site/ui";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { orangeH, PillButton, sec, StackCards } from "@/components/site/ui";
 
 export const Route = createFileRoute("/about")({
   head: () => ({ meta: [
@@ -13,10 +14,57 @@ export const Route = createFileRoute("/about")({
   component: About,
 });
 
+/** What we do, one word at a time: "we" stays pinned while the words scroll past it, each lighting up in its own colour as it crosses the middle. */
+const WORDS = ["design.", "develop.", "brand.", "strategise.", "advertise.", "market.", "optimise.", "automate.", "integrate.", "consult.", "create.", "innovate.", "scale.", "grow.", "build better."];
+
+function AboutWords() {
+  const list = useRef<HTMLUListElement>(null);
+  // browsers without scroll-driven animations: brighten the word nearest the middle of the screen with a scroll listener
+  useEffect(() => {
+    if (CSS.supports("(animation-timeline: view()) and (animation-range: 0% 100%)")) return;
+    const ul = list.current; if (!ul) return;
+    const items = Array.from(ul.children) as HTMLElement[];
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const mid = window.innerHeight / 2;
+      items.forEach((li, i) => {
+        const r = li.getBoundingClientRect();
+        const d = Math.abs(r.top + r.height / 2 - mid) / r.height;
+        let o = 0.2 + 0.8 * Math.max(0, 1 - d);
+        if (i === 0 && r.top + r.height / 2 > mid) o = 1;                       // first word starts lit
+        if (i === items.length - 1 && r.top + r.height / 2 < mid) o = 1;        // last word stays lit
+        li.style.opacity = o.toFixed(3);
+      });
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <div className="abw" data-blur-managed>
+      <header className="abw-head">
+        <h1>Better digital.<br />Better business.</h1>
+      </header>
+      <section className="abw-words">
+        <h2><span aria-hidden="true">we&nbsp;</span><span className="sr-only">We design, develop, brand, market, automate and grow businesses.</span></h2>
+        <ul ref={list} aria-hidden="true" style={{ "--count": WORDS.length } as CSSProperties}>
+          {WORDS.map((w, i) => <li key={w} style={{ "--i": i } as CSSProperties}>{w}</li>)}
+        </ul>
+      </section>
+      <section className="abw-fin">
+        <h2>together.</h2>
+      </section>
+    </div>
+  );
+}
+
 function About() {
   return (
     <main>
-      <PageHero eyebrow="About My3 Digital" title="We Believe Better Digital Experiences Build Better Businesses." />
+      <AboutWords />
 
       <section className="px-6 text-center md:px-10">
         <p className="font-display text-[32px] tracking-[-0.04em] text-primary md:text-[66px]">What Drives Us</p>
