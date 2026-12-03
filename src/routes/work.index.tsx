@@ -235,9 +235,13 @@ function Work() {
           loop
           muted
           playsInline
+          controls={false}
+          disablePictureInPicture
+          disableRemotePlayback
+          tabIndex={-1}
           preload="auto"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover blur-md"
+          className="bg-video pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover blur-md"
         />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />
         <iframe ref={introFrame} src="/work-showcase/index.html?intro" title="My3 Digital — selected websites" allow="autoplay; fullscreen" />
@@ -252,10 +256,14 @@ function Work() {
             src="/work/work-bg.mp4"
             loop
             playsInline
+            controls={false}
+            disablePictureInPicture
+            disableRemotePlayback
+            tabIndex={-1}
             preload="auto"
             onLoadedMetadata={(e) => { e.currentTarget.volume = BG_AUDIO_VOLUME; }}
             onPlay={(e) => { e.currentTarget.volume = BG_AUDIO_VOLUME; }}
-            className="h-full w-full object-cover"
+            className="bg-video pointer-events-none h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-black/60" />
         </div>

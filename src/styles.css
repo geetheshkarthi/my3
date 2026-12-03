@@ -948,3 +948,15 @@ html[data-theme="light"] .abw { --abw-l: 58%; }
   .fog-cols ul { margin: 0; padding: 0; list-style: none; font-family: var(--font-label); font-size: 11px; line-height: 1.6; color: rgba(243, 241, 234, 0.85); }
   .fog-foot { bottom: 2rem; left: 2.5rem; }
 }
+
+/* Hide iOS Safari / WebKit native play button overlay on background videos */
+video.bg-video::-webkit-media-controls,
+video.bg-video::-webkit-media-controls-panel,
+video.bg-video::-webkit-media-controls-play-button,
+video.bg-video::-webkit-media-controls-start-playback-button,
+video.bg-video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

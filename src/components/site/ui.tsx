@@ -12,17 +12,52 @@ export const glassCard = "rounded-3xl border border-foreground/15 bg-foreground/
 
 /** Full-bleed looping background video with a dark scrim for text contrast. */
 export function VideoBackdrop({ src, sticky = false }: { src: string; sticky?: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+
+    let cleanup: (() => void) | undefined;
+    const start = () => {
+      v.play().then(() => {
+        cleanup?.();
+      }).catch(() => {
+        if (cleanup) return;
+        const events = ["touchstart", "pointerdown"] as const;
+        events.forEach((ev) => window.addEventListener(ev, start, { capture: true, passive: true }));
+        cleanup = () => {
+          events.forEach((ev) => window.removeEventListener(ev, start, { capture: true }));
+          cleanup = undefined;
+        };
+      });
+    };
+    start();
+    return () => cleanup?.();
+  }, [src]);
+
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <div className={sticky ? "sticky top-0 h-[100svh] w-full overflow-hidden" : "relative h-full w-full overflow-hidden"}>
         <video
+          ref={ref}
           src={src}
           autoPlay
           loop
           muted
           playsInline
+          controls={false}
+          disablePictureInPicture
+          disableRemotePlayback
+          tabIndex={-1}
           preload="auto"
-          className="h-full w-full object-cover"
+          className="bg-video pointer-events-none h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-black/55" />
       </div>

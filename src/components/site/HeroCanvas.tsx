@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 
-const TOTAL = 54;
+const TOTAL = 60;
 const src = (i: number) => `/hero-frames/frame_${String(i + 1).padStart(3, "0")}.webp`;
 
-/** Scroll-scrubbed spaceship frame player. `progress` is read from the parent section's scroll position. */
+/** Scroll-scrubbed crystal cube-to-particles frame player driven by the parent section's scroll progress. */
 export function HeroCanvas({ sectionRef }: { sectionRef: React.RefObject<HTMLElement | null> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -41,17 +41,30 @@ export function HeroCanvas({ sectionRef }: { sectionRef: React.RefObject<HTMLEle
       const img = frames[Math.min(TOTAL - 1, Math.max(0, Math.round(current)))];
       if (img?.complete && img.naturalWidth) {
         const cw = canvas.width, ch = canvas.height;
-        const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight) * 1.05;
+        const s = cw > ch
+          ? (ch / img.naturalHeight) * 1.08
+          : Math.max(cw / img.naturalWidth, ch / img.naturalHeight) * 1.05;
         const w = img.naturalWidth * s, h = img.naturalHeight * s;
-        ctx.clearRect(0, 0, cw, ch);
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, cw, ch);
         const x = (cw - w) / 2 + mx * 28, y = (ch - h) / 2 + my * 28;
         ctx.drawImage(img, x, y, w, h);
-        // Blank out the sparkle/"Vico" watermark baked into the bottom-right of every frame.
-        const g = ctx.createRadialGradient(x + w, y + h, w * 0.14, x + w, y + h, w * 0.28);
-        g.addColorStop(0, "rgba(0,0,0,1)");
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(x + w * 0.6, y + h * 0.6, w * 0.4, h * 0.4);
+        // On widescreen viewports where the portrait frame is narrower than the canvas,
+        // softly feather the left and right edges into #000 so flying shards never show a hard cut.
+        if (w < cw) {
+          const edge = w * 0.16;
+          const leftFade = ctx.createLinearGradient(x, 0, x + edge, 0);
+          leftFade.addColorStop(0, "rgba(0,0,0,1)");
+          leftFade.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = leftFade;
+          ctx.fillRect(x, y, edge, h);
+
+          const rightFade = ctx.createLinearGradient(x + w - edge, 0, x + w, 0);
+          rightFade.addColorStop(0, "rgba(0,0,0,0)");
+          rightFade.addColorStop(1, "rgba(0,0,0,1)");
+          ctx.fillStyle = rightFade;
+          ctx.fillRect(x + w - edge, y, edge, h);
+        }
       }
       raf = requestAnimationFrame(draw);
     };
