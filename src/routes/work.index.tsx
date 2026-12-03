@@ -40,6 +40,51 @@ function Work() {
   }, [showVideo]);
   const [current, setCurrent] = useState<number | null>(null);
   const [intro, setIntro] = useState(true);
+  const bgVideo = useRef<HTMLVideoElement>(null);
+  const [soundMuted, setSoundMuted] = useState(false);
+
+  // play the Our Work background video continuously with audio once the 3D intro finishes;
+  // fall back to muted playback + unmute on first interaction if the browser blocks unmuted autoplay
+  useEffect(() => {
+    const v = bgVideo.current;
+    if (!v || intro) return;
+    let cancelled = false;
+    let unlockCleanup: (() => void) | undefined;
+
+    const attachUnlock = () => {
+      const unlock = () => {
+        if (cancelled) return;
+        v.muted = false;
+        v.play().then(() => {
+          if (!cancelled) setSoundMuted(false);
+          unlockCleanup?.();
+        }).catch(() => {});
+      };
+      const events = ["pointerdown", "keydown", "touchstart"] as const;
+      events.forEach((ev) => window.addEventListener(ev, unlock, { passive: true }));
+      unlockCleanup = () => {
+        events.forEach((ev) => window.removeEventListener(ev, unlock));
+        unlockCleanup = undefined;
+      };
+    };
+
+    v.muted = false;
+    v.play().then(() => {
+      if (!cancelled) setSoundMuted(false);
+    }).catch(() => {
+      if (cancelled) return;
+      v.muted = true;
+      setSoundMuted(true);
+      v.play().catch(() => {});
+      attachUnlock();
+    });
+
+    return () => {
+      cancelled = true;
+      unlockCleanup?.();
+      v.pause();
+    };
+  }, [intro]);
 
   // the 3D ribbon plays first; when it finishes, it is swapped for this page, which then loads in as usual
   useEffect(() => {
@@ -136,11 +181,35 @@ function Work() {
     {/* the 3D video ribbon plays first, on its own; when it ends, the projects page loads in its place */}
     {intro && (
       <section className="wk-intro" onMouseEnter={() => setCursorOn(false)}>
+        <video
+          src="/work/intro-bg.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />
         <iframe src="/work-showcase/index.html?intro" title="My3 Digital — selected websites" allow="autoplay; fullscreen" />
         <p className="wk-intro-hint" aria-hidden="true">Scroll<span /></p>
       </section>
     )}
     <div ref={root} className={`wk ${loaded ? "loaded" : ""} ${active ? "active" : ""}`} hidden={intro}>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+          <video
+            ref={bgVideo}
+            src="/work/work-bg.mp4"
+            loop
+            playsInline
+            preload="auto"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/60" />
+        </div>
+      </div>
       <div className="wk-wrap">
         <h1><Words text="Our Work" /></h1>
         <p className="subhead">My3 Digital</p>
@@ -209,6 +278,24 @@ function Work() {
           )}
         </div>
       </div>
+
+      {!intro && !active && (
+        <button
+          type="button"
+          onClick={() => {
+            const v = bgVideo.current;
+            if (!v) return;
+            const nextMuted = !v.muted;
+            v.muted = nextMuted;
+            setSoundMuted(nextMuted);
+            if (!nextMuted) v.play().catch(() => {});
+          }}
+          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full border border-foreground/25 bg-black/60 px-4 py-2 font-label text-xs uppercase text-white backdrop-blur-md transition-colors duration-300 hover:border-primary hover:text-primary"
+          aria-label={soundMuted ? "Unmute background audio" : "Mute background audio"}
+        >
+          {soundMuted ? "Sound Off" : "Sound On"}
+        </button>
+      )}
 
       <div ref={cursor} className={`wk-cursor ${cursorOn ? "on" : ""} ${overSite && !active ? "active" : ""}`}><span className="view">VIEW</span></div>
 

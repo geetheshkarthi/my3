@@ -957,6 +957,7 @@
     /* Follow the site's white theme: invert the page, then restore videos / canvas / images */
     html.light { filter: invert(1) hue-rotate(180deg); background: #fff; }
     html.light canvas, html.light video, html.light img { filter: invert(1) hue-rotate(180deg); }
+    html.intro-mode, html.intro-mode body, html.intro-mode #view-work { background: transparent !important; }
     .enlarge-container { overflow-y: auto; scrollbar-width: thin; }
     .enlarge-media-wrap { flex-shrink: 0; }
     .enlarge-story { display: grid; gap: 14px 28px; margin: 14px 0 6px; grid-template-columns: 1fr 1fr; }
@@ -994,6 +995,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script>
     (function () {
+      if (new URLSearchParams(location.search).has('intro') && window.parent !== window) {
+        document.documentElement.classList.add('intro-mode');
+      }
       function apply() {
         var light = false;
         try { light = localStorage.getItem('my3-theme') === 'light'; } catch (e) {}

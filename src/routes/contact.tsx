@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { contact } from "@/content/site";
-import { orangeH } from "@/components/site/ui";
+import { glassCard, orangeH } from "@/components/site/ui";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({ meta: [
@@ -26,7 +26,7 @@ function Contact() {
         <h1 className={`${orangeH} text-[44px] md:text-[90px]`}>Tell Us What You're Looking to Build.</h1>
         <p className="mt-6 max-w-[640px]">We'd like to understand your requirements so we can connect you with the right team.</p>
         {sent ? (
-          <p className="mt-12 bg-panel p-8 font-display text-2xl">Thank you — your email app has opened with your enquiry. Send it and our team will be in touch.</p>
+          <p className={`mt-12 p-8 font-display text-2xl ${glassCard}`}>Thank you — your email app has opened with your enquiry. Send it and our team will be in touch.</p>
         ) : (
           <form
             onSubmit={(e) => {
@@ -50,9 +50,9 @@ function Contact() {
         )}
       </section>
 
-      <section className="grid gap-2 px-6 pb-20 md:grid-cols-4 md:px-10 md:pb-40">
+      <section className="grid gap-4 px-6 pb-20 md:grid-cols-4 md:px-10 md:pb-40">
         {[["Email", contact.email, `mailto:${contact.email}`], ["Phone", contact.phone, contact.phoneHref], ["Hyderabad", contact.hyderabad, ""], ["Bangalore", contact.bangalore, ""]].map(([t, v, h]) => (
-          <div key={t} className="flex min-h-[120px] md:min-h-[200px] flex-col justify-between bg-panel p-6">
+          <div key={t} className={`flex min-h-[120px] md:min-h-[200px] flex-col justify-between p-6 ${glassCard}`}>
             <p className="font-label text-xs uppercase text-primary">{t}</p>
             {h ? <a href={h} className="font-display text-xl hover:text-primary">{v}</a> : <p className="font-display text-xl">{v}</p>}
           </div>

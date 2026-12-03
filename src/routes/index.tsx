@@ -5,7 +5,7 @@ import { CapabilityReel } from "@/components/site/CapabilityReel";
 import { WebsiteCard } from "@/components/site/WebsiteCard";
 import { HeroCanvas } from "@/components/site/HeroCanvas";
 import { approach, articles, capabilities, hero, img, industries, industryImages, pillars, process, stats, websites } from "@/content/site";
-import { BlurHeading, BoxButton, orangeH, PillButton, tilts } from "@/components/site/ui";
+import { BlurHeading, BoxButton, glassCard, orangeH, PillButton, tilts } from "@/components/site/ui";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -58,9 +58,9 @@ function Index() {
 
       <div ref={restRef} className="relative z-20 -mt-[100svh] pt-1" style={{ backgroundColor: "transparent" }}>
       {/* Numbers */}
-      <section className="mx-6 mt-16 grid gap-2 border border-border p-2 md:mx-10 md:grid-cols-5">
+      <section className="mx-6 mt-16 grid gap-3 rounded-[28px] border border-foreground/15 bg-foreground/[0.04] p-3 backdrop-blur-md md:mx-10 md:grid-cols-5">
         {stats.map(([l, v, s, span]) => (
-          <div key={l} className={`bg-panel/60 p-6 backdrop-blur-sm ${span}`}>
+          <div key={l} className={`rounded-2xl border border-foreground/15 bg-foreground/[0.06] p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] backdrop-blur-md ${span}`}>
             <p className="border-b border-border pb-3 text-sm">{l}</p>
             <div className="mt-4 font-display text-[64px] font-normal leading-none tracking-[-0.04em] text-strong md:text-[100px]">{v}<span className="text-primary">{s}</span></div>
           </div>
@@ -96,7 +96,7 @@ function Index() {
         </div>
         <div className="relative z-10 mt-[30vh] md:mt-[45vh] flex flex-col items-center gap-[30vh] md:gap-[45vh] pb-[10vh]">
           {approach.map(([t, d], i) => (
-            <blockquote key={t} style={{ top: `calc(54vh + ${i * 14}px)` }} className={`sticky w-full max-w-[700px] border-2 border-foreground bg-background px-10 py-8 ${tilts[i]}`}>
+            <blockquote key={t} style={{ top: `calc(54vh + ${i * 14}px)` }} className={`sticky w-full max-w-[700px] rounded-3xl border border-foreground/25 bg-background/70 px-10 py-8 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_20px_50px_-12px_rgba(0,0,0,0.65)] backdrop-blur-xl backdrop-saturate-150 ${tilts[i]}`}>
               <p className="font-display text-[28px] font-medium leading-[1.05] tracking-[-0.04em] md:text-[48px]">“{t}”</p>
               <p className="mt-4">{d}</p>
             </blockquote>
@@ -143,9 +143,9 @@ function Index() {
       {/* Pillars */}
       <section className="px-6 py-20 md:py-40 md:px-10">
         <h2 className={`${orangeH} mb-16 whitespace-nowrap text-[10vw] md:ml-[5%] md:text-[120px]`}>Why My3 Digital?</h2>
-        <div className="grid gap-2 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {pillars.map(([t, s, d]) => (
-            <article key={t} className="flex min-h-[120px] md:min-h-[200px] md:min-h-[340px] flex-col justify-between bg-panel p-6">
+            <article key={t} className={`flex min-h-[120px] md:min-h-[200px] md:min-h-[340px] flex-col justify-between p-6 md:p-8 ${glassCard}`}>
               <div><h3 className="max-w-[300px] text-[26px] leading-tight tracking-[-0.02em]">{t}</h3><p className="mt-2 font-label text-xs uppercase text-primary">{s}</p></div>
               <p className="ml-auto max-w-[300px] text-sm">{d}</p>
             </article>
@@ -158,11 +158,11 @@ function Index() {
       <section id="blogs" className="px-6 md:px-10">
         <p className="font-display text-lg">The thinking behind the work — perspectives on digital, design &amp; growth.</p>
         <h2 className={`${orangeH} text-center text-[60px] md:text-[120px]`}>My3 Insights</h2>
-        <div className="mt-12 grid gap-2 md:grid-cols-3">
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
           {articles.slice(0, 3).map((a) => (
-            <Link key={a.slug} to="/insights/$slug" params={{ slug: a.slug }} className="group flex h-full flex-col">
+            <Link key={a.slug} to="/insights/$slug" params={{ slug: a.slug }} className={`group flex h-full flex-col overflow-hidden ${glassCard}`}>
               <img src={img(a.image, 736)} alt="" loading="lazy" className="h-[300px] w-full object-cover" />
-              <h3 className="mt-2 flex flex-1 items-center justify-center bg-panel p-4 text-center font-display text-sm font-normal tracking-normal transition-colors duration-300 ease-brand group-hover:text-primary">{a.title}</h3>
+              <h3 className="flex flex-1 items-center justify-center p-5 text-center font-display text-sm font-normal tracking-normal transition-colors duration-300 ease-brand group-hover:text-primary">{a.title}</h3>
             </Link>
           ))}
         </div>

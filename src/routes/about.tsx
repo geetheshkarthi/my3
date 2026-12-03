@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { values } from "@/content/site";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { FogHero } from "@/components/site/FogHero";
-import { orangeH, PillButton, sec, StackCards } from "@/components/site/ui";
+import { glassCard, orangeH, PillButton, sec, StackCards } from "@/components/site/ui";
 
 export const Route = createFileRoute("/about")({
   head: () => ({ meta: [
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/about")({
 });
 
 /** What we do, one word at a time: "we" stays pinned while the words scroll past it, each lighting up in its own colour as it crosses the middle. */
-const WORDS = ["design.", "develop.", "brand.", "strategise.", "advertise.", "market.", "optimise.", "automate.", "integrate.", "consult.", "create.", "innovate.", "scale.", "grow.", "build better."];
+const WORDS = ["strategise.", "innovate.", "build.", "scale.", "lead."];
 
 function AboutWords() {
   const list = useRef<HTMLUListElement>(null);
@@ -48,11 +48,31 @@ function AboutWords() {
     <div className="abw" data-blur-managed>
       <FogHero />
       <section className="abw-words">
-        <h2><span aria-hidden="true">we&nbsp;</span><span className="sr-only">We design, develop, brand, market, automate and grow businesses.</span></h2>
+        <h2><span aria-hidden="true">we&nbsp;</span><span className="sr-only">We strategise, innovate, build, scale and lead.</span></h2>
         <ul ref={list} aria-hidden="true" style={{ "--count": WORDS.length } as CSSProperties}>
           {WORDS.map((w, i) => <li key={w} style={{ "--i": i } as CSSProperties}>{w}</li>)}
         </ul>
       </section>
+    </div>
+  );
+}
+
+/** Full-bleed looping background video with a dark scrim for text contrast. */
+function VideoBackdrop({ src, sticky = false }: { src: string; sticky?: boolean }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div className={sticky ? "sticky top-0 h-[100svh] w-full overflow-hidden" : "relative h-full w-full overflow-hidden"}>
+        <video
+          src={src}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/55" />
+      </div>
     </div>
   );
 }
@@ -62,30 +82,31 @@ function About() {
     <main>
       <AboutWords />
 
-      <section className="theme-cream-scope bg-background px-6 py-20 text-center md:px-10 md:py-32">
-        <p className="font-display text-[32px] tracking-[-0.04em] text-primary md:text-[66px]">What Drives Us</p>
-        <h2 className="mx-auto mt-6 max-w-[1200px] text-[40px] leading-[0.95] md:text-[90px]">Creativity Gives It Direction. Technology Gives It Possibility. Strategy Gives It Purpose.</h2>
-        <p className="mx-auto mt-8 max-w-[720px]">A beautiful website without functionality is incomplete. Marketing without a clear strategy is inefficient. And a brand without a distinct identity struggles to stand apart. That's why we approach every engagement with a broader perspective.</p>
+      <section className="relative flex min-h-[60svh] items-center justify-center overflow-hidden px-6 py-20 text-center md:px-10 md:py-28">
+        <VideoBackdrop src="/about/drives-bg.mp4" />
+        <h2 className="relative z-10 mx-auto max-w-[1200px] text-[40px] leading-[0.95] text-white md:text-[90px]">Creativity Gives It Direction. Technology Gives It Possibility. Strategy Gives It Purpose.</h2>
       </section>
 
-      <section className="grid gap-2 px-6 py-20 md:py-40 md:grid-cols-2 md:px-10">
+      <section className="grid gap-4 px-6 py-20 md:py-40 md:grid-cols-2 md:px-10">
         {[["Our Mission", "To empower businesses with exceptional digital experiences, meaningful brand identities and intelligent growth solutions that create lasting value."], ["Our Vision", "To become a trusted global digital partner recognised for creative excellence, technological innovation and the ability to turn ambitious ideas into meaningful outcomes."]].map(([t, d]) => (
-          <article key={t} className="flex min-h-[120px] md:min-h-[200px] md:min-h-[340px] flex-col justify-between bg-panel p-6">
+          <article key={t} className={`flex min-h-[120px] md:min-h-[200px] md:min-h-[340px] flex-col justify-between p-6 md:p-8 ${glassCard}`}>
             <h3 className="text-[40px] leading-tight tracking-[-0.02em] text-primary">{t}</h3>
             <p className="ml-auto max-w-[420px] text-lg">{d}</p>
           </article>
         ))}
       </section>
 
-      <section className="px-6 text-center md:px-10">
-        <p className="font-label text-xs uppercase text-muted-foreground">What We Stand For</p>
-        <h2 className={`${orangeH} mb-16 mt-4 text-[50px] md:text-[110px]`}>Our Values</h2>
-        <StackCards items={values.map(([t, d]) => ({ title: t, text: d }))} />
+      <section className="relative overflow-x-clip px-6 py-20 text-center md:px-10 md:py-28">
+        <VideoBackdrop src="/about/values-bg.mp4" sticky />
+        <div className="relative z-10">
+          <p className="font-label text-xs uppercase text-white/75">What We Stand For</p>
+          <h2 className={`${orangeH} mb-16 mt-4 text-[50px] md:text-[110px]`}>Our Values</h2>
+          <StackCards items={values.map(([t, d]) => ({ title: t, text: d }))} />
+        </div>
       </section>
 
-      <section className="grid gap-12 px-6 pb-20 md:pb-40 md:grid-cols-2 md:px-10">
+      <section className="grid gap-12 px-6 py-20 md:py-40 md:grid-cols-2 md:px-10">
         <div>
-          <p className="font-display text-2xl">Our Expertise</p>
           <h2 className={`${orangeH} text-[50px] md:text-[100px]`}>Different Minds. One Shared Direction.</h2>
         </div>
         <ul className="md:ml-auto md:w-[500px]">

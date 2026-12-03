@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { img, webinars } from "@/content/site";
-import { orangeH, PageHero, StackCards } from "@/components/site/ui";
+import { glassCard, orangeH, PageHero, StackCards } from "@/components/site/ui";
 
 export const Route = createFileRoute("/webinars/")({
   head: () => ({ meta: [
@@ -23,9 +23,9 @@ function Webinars() {
       </PageHero>
       <section className="px-6 md:px-10">
         <h2 className={`${orangeH} mb-12 text-[50px] md:text-[110px]`}>Upcoming Webinars</h2>
-        <div className="grid gap-2 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3">
           {webinars.map((w) => (
-            <Link key={w.slug} to="/webinars/$slug" params={{ slug: w.slug }} className="group block bg-panel">
+            <Link key={w.slug} to="/webinars/$slug" params={{ slug: w.slug }} className={`group block overflow-hidden ${glassCard}`}>
               <div className="overflow-hidden"><img src={img(w.image, 900)} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-brand group-hover:scale-105" /></div>
               <div className="p-6">
                 <div className="flex justify-between font-label text-xs uppercase"><span className="text-primary">{w.date} · {w.time}</span><span>{priceLabel(w.price)}</span></div>

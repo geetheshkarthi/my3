@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { img, webinars } from "@/content/site";
-import { BoxButton, orangeH } from "@/components/site/ui";
+import { BoxButton, glassCard, orangeH } from "@/components/site/ui";
 
 export const Route = createFileRoute("/webinars/$slug")({
   loader: ({ params }) => {
@@ -35,13 +35,13 @@ function WebinarPage() {
           <p className="font-label text-xs uppercase text-primary">● Webinar · {w.date} · {w.time}</p>
           <h1 className="mt-6 text-[10vw] font-normal leading-[0.95] tracking-[-0.04em] md:text-[4.5vw]">{w.title}</h1>
           <p className="mt-8 text-lg">{w.summary}</p>
-          <dl className="mt-8 grid grid-cols-2 gap-2">
+          <dl className="mt-8 grid grid-cols-2 gap-3">
             {[["Date", w.date], ["Time", w.time], ["Duration", w.duration], ["Fee", price(w.price)], ["Host", w.host], ["Format", "Live online"]].map(([k, v]) => (
-              <div key={k} className="bg-panel p-4"><dt className="font-label text-xs uppercase text-muted-foreground">{k}</dt><dd className="mt-1 font-display text-lg">{v}</dd></div>
+              <div key={k} className="rounded-2xl border border-foreground/15 bg-foreground/[0.06] p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] backdrop-blur-md"><dt className="font-label text-xs uppercase text-muted-foreground">{k}</dt><dd className="mt-1 font-display text-lg">{v}</dd></div>
             ))}
           </dl>
         </div>
-        <img src={img(w.image, 1200)} alt="" className="aspect-[4/5] w-full object-cover" />
+        <img src={img(w.image, 1200)} alt="" className="aspect-[4/5] w-full rounded-3xl object-cover" />
       </section>
 
       <section className="grid gap-12 px-6 py-12 md:py-24 md:grid-cols-2 md:px-10">
@@ -50,11 +50,11 @@ function WebinarPage() {
       </section>
 
       <section id="register" className="px-6 pb-20 md:pb-40 md:px-10">
-        <div className="mx-auto max-w-[760px] border-2 border-foreground p-8 md:p-12">
+        <div className={`mx-auto max-w-[760px] p-8 md:p-12 ${glassCard}`}>
           <h2 className="text-[36px] leading-tight md:text-[56px]">Register for this webinar</h2>
           <p className="mt-2 font-display text-xl text-primary">{price(w.price)}</p>
           {done ? (
-            <p className="mt-8 bg-panel p-6 font-display text-xl">Thank you — your registration has been received. We'll email your joining link{w.price ? " and payment details" : ""}.</p>
+            <p className="mt-8 rounded-2xl border border-foreground/15 bg-foreground/[0.06] p-6 font-display text-xl backdrop-blur-md">Thank you — your registration has been received. We'll email your joining link{w.price ? " and payment details" : ""}.</p>
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); setDone(true); }} className="mt-8 grid gap-4">
               <input name="name" required placeholder="Full Name *" className={field} />

@@ -90,7 +90,6 @@ export function FogHero() {
           <ul><li>Hyderabad</li><li>Bangalore</li><li><a href={`mailto:${contact.email}`}>{contact.email}</a></li></ul>
         </div>
         <p className="fog-foot fog-foot-l">© {new Date().getFullYear()} My3 Digital</p>
-        <p className="fog-word" aria-hidden="true">My3 Digital</p>
       </div>
     </section>
   );

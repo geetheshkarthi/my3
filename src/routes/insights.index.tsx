@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { articles, img } from "@/content/site";
-import { BoxButton, orangeH, PageHero } from "@/components/site/ui";
+import { BoxButton, glassCard, orangeH, PageHero } from "@/components/site/ui";
 
 export const Route = createFileRoute("/insights/")({
   head: () => ({ meta: [
@@ -22,8 +22,8 @@ function Insights() {
         <p>Explore insights on digital experiences, emerging technologies, brand building and marketing strategies. We share practical knowledge to help businesses make better digital decisions.</p>
       </PageHero>
       <section className="px-6 md:px-10">
-        <Link to="/insights/$slug" params={{ slug: featured.slug }} className="group grid items-center gap-10 bg-panel p-6 md:grid-cols-2 md:p-10">
-          <img src={img(featured.image, 1000)} alt="" className="aspect-[4/3] w-full object-cover" />
+        <Link to="/insights/$slug" params={{ slug: featured.slug }} className={`group grid items-center gap-10 overflow-hidden p-6 md:grid-cols-2 md:p-10 ${glassCard}`}>
+          <img src={img(featured.image, 1000)} alt="" className="aspect-[4/3] w-full rounded-2xl object-cover" />
           <div>
             <p className="font-label text-xs uppercase text-primary">Featured Insight · {featured.category}</p>
             <h2 className="mt-4 text-[32px] leading-tight md:text-[48px] group-hover:text-primary">{featured.title}</h2>
@@ -34,11 +34,11 @@ function Insights() {
       </section>
       <section className="px-6 py-20 md:py-40 md:px-10">
         <h2 className={`${orangeH} text-right text-[50px] md:text-[110px]`}>Explore Our Latest Thinking.</h2>
-        <div className="mt-12 grid gap-2 md:grid-cols-3">
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
           {rest.map((a) => (
-            <Link key={a.slug} to="/insights/$slug" params={{ slug: a.slug }} className="group block">
+            <Link key={a.slug} to="/insights/$slug" params={{ slug: a.slug }} className={`group flex h-full flex-col overflow-hidden ${glassCard}`}>
               <img src={img(a.image, 736)} alt="" loading="lazy" className="h-[300px] w-full object-cover" />
-              <div className="mt-2 bg-panel p-4">
+              <div className="p-5">
                 <p className="font-label text-xs uppercase text-primary">{a.category}</p>
                 <h3 className="mt-2 font-display text-lg font-normal tracking-normal transition-colors duration-300 ease-brand group-hover:text-primary">{a.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{a.excerpt}</p>

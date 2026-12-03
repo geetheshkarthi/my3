@@ -8,13 +8,15 @@ const logo = { url: "/logo-mark.png" };
 export const orangeH = "font-display font-normal leading-none tracking-[-0.04em] text-primary";
 export const sec = "px-6 py-20 md:py-40 md:px-10";
 export const tilts = ["-rotate-3", "rotate-0", "rotate-2", "-rotate-2", "rotate-0", "rotate-3", "-rotate-1", "rotate-1"];
+export const glassCard = "rounded-3xl border border-foreground/15 bg-foreground/[0.06] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_16px_40px_-16px_rgba(0,0,0,0.5)] backdrop-blur-md backdrop-saturate-150";
 
-// Pill button: the blue dot spreads across the whole pill and the arrow slides to the right on hover / focus / press
-const pillCls = "group relative inline-flex items-center overflow-hidden rounded-full bg-secondary py-1.5 pl-[3.25rem] pr-[3.25rem] font-display text-[15px] font-medium text-secondary-foreground transition-transform duration-300 ease-brand hover:scale-[1.03] active:scale-[0.98]";
+// Glass pill button: translucent frosted surface with specular highlight; the blue dot spreads across the whole pill and the arrow slides right on hover / focus / press
+const pillCls = "group relative inline-flex items-center overflow-hidden rounded-full border border-foreground/25 bg-foreground/[0.1] py-1.5 pl-[3.25rem] pr-[3.25rem] font-display text-[15px] font-medium text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_8px_24px_-6px_rgba(0,0,0,0.45)] backdrop-blur-md backdrop-saturate-150 transition-all duration-300 ease-brand hover:scale-[1.03] hover:border-primary/60 active:scale-[0.98]";
 function PillInner({ children }: { children: ReactNode }) {
   return (
     <>
-      <span aria-hidden className="absolute bottom-1.5 left-1.5 top-1.5 w-8 rounded-full bg-primary transition-[width] duration-500 ease-brand group-hover:w-[calc(100%-0.75rem)] group-focus-visible:w-[calc(100%-0.75rem)] group-active:w-[calc(100%-0.75rem)]" />
+      <span aria-hidden className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent" />
+      <span aria-hidden className="absolute bottom-1.5 left-1.5 top-1.5 w-8 rounded-full bg-primary/90 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.35)] transition-[width] duration-500 ease-brand group-hover:w-[calc(100%-0.75rem)] group-focus-visible:w-[calc(100%-0.75rem)] group-active:w-[calc(100%-0.75rem)]" />
       <span aria-hidden className="absolute bottom-1.5 left-1.5 top-1.5 flex w-8 items-center justify-center text-primary-foreground transition-[left] duration-500 ease-brand group-hover:left-[calc(100%-2.375rem)] group-focus-visible:left-[calc(100%-2.375rem)] group-active:left-[calc(100%-2.375rem)]">→</span>
       <span className="relative z-10 transition-colors duration-500 group-hover:text-primary-foreground group-focus-visible:text-primary-foreground group-active:text-primary-foreground">{children}</span>
     </>
@@ -35,7 +37,7 @@ export function StackCards({ items, top = 30 }: { items: { title: string; text?:
   return (
     <div className="flex flex-col items-center gap-[22vh] md:gap-[40vh] pb-[10vh] md:pb-[20vh]">
       {items.map((it, i) => (
-        <div key={it.title} style={{ top: `calc(${top}vh + ${i * 10}px)` }} className={`sticky w-full max-w-[700px] border-2 border-foreground bg-background px-10 py-10 text-center ${tilts[i % tilts.length]}`}>
+        <div key={it.title} style={{ top: `calc(${top}vh + ${i * 10}px)` }} className={`sticky w-full max-w-[700px] rounded-3xl border border-foreground/25 bg-background/70 px-10 py-10 text-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_20px_50px_-12px_rgba(0,0,0,0.65)] backdrop-blur-xl backdrop-saturate-150 ${tilts[i % tilts.length]}`}>
           <h3 className="text-[36px] font-medium leading-[1] md:text-[64px]">{it.title}</h3>
           {it.text && <p className="mx-auto mt-5 max-w-[520px] text-base">{it.text}</p>}
         </div>

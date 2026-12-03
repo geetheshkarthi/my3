@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { articles, divisions, img } from "@/content/site";
-import { BoxButton, PillButton } from "@/components/site/ui";
+import { BoxButton, glassCard, PillButton } from "@/components/site/ui";
 
 export const Route = createFileRoute("/insights/$slug")({
   loader: ({ params }) => {
@@ -47,7 +47,7 @@ function ArticlePage() {
             </section>
           ))}
           {service && (
-            <div className="bg-panel p-6">
+            <div className={`p-6 ${glassCard}`}>
               <p className="font-label text-xs uppercase text-primary">Related My3 service</p>
               <p className="mt-2 font-display text-2xl">{service.title}</p>
               <div className="mt-4"><BoxButton to="/services">{a.cta}</BoxButton></div>
@@ -57,9 +57,9 @@ function ArticlePage() {
       </article>
       <section className="px-6 pb-12 md:pb-24 md:px-10">
         <h2 className="text-[36px] md:text-[56px]">Related Articles</h2>
-        <div className="mt-8 grid gap-2 md:grid-cols-3">
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
           {related.map((r) => (
-            <Link key={r.slug} to="/insights/$slug" params={{ slug: r.slug }} className="group bg-panel p-4">
+            <Link key={r.slug} to="/insights/$slug" params={{ slug: r.slug }} className={`group p-5 ${glassCard}`}>
               <p className="font-label text-xs uppercase text-primary">{r.category}</p>
               <h3 className="mt-2 font-display text-lg font-normal tracking-normal group-hover:text-primary">{r.title}</h3>
             </Link>
