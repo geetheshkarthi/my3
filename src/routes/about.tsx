@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { values } from "@/content/site";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { FogHero } from "@/components/site/FogHero";
-import { glassCard, orangeH, PillButton, tilts } from "@/components/site/ui";
+import { glassCard, orangeH, PillButton, tilts, VideoBackdrop } from "@/components/site/ui";
 
 export const Route = createFileRoute("/about")({
   head: () => ({ meta: [
@@ -53,26 +53,6 @@ function AboutWords() {
           {WORDS.map((w, i) => <li key={w} style={{ "--i": i } as CSSProperties}>{w}</li>)}
         </ul>
       </section>
-    </div>
-  );
-}
-
-/** Full-bleed looping background video with a dark scrim for text contrast. */
-function VideoBackdrop({ src, sticky = false }: { src: string; sticky?: boolean }) {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <div className={sticky ? "sticky top-0 h-[100svh] w-full overflow-hidden" : "relative h-full w-full overflow-hidden"}>
-        <video
-          src={src}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          className="h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-black/55" />
-      </div>
     </div>
   );
 }

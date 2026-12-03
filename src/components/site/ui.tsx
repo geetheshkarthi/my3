@@ -10,6 +10,26 @@ export const sec = "px-6 py-20 md:py-40 md:px-10";
 export const tilts = ["-rotate-3", "rotate-0", "rotate-2", "-rotate-2", "rotate-0", "rotate-3", "-rotate-1", "rotate-1"];
 export const glassCard = "rounded-3xl border border-foreground/15 bg-foreground/[0.06] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_16px_40px_-16px_rgba(0,0,0,0.5)] backdrop-blur-md backdrop-saturate-150";
 
+/** Full-bleed looping background video with a dark scrim for text contrast. */
+export function VideoBackdrop({ src, sticky = false }: { src: string; sticky?: boolean }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div className={sticky ? "sticky top-0 h-[100svh] w-full overflow-hidden" : "relative h-full w-full overflow-hidden"}>
+        <video
+          src={src}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/55" />
+      </div>
+    </div>
+  );
+}
+
 // Glass pill button: clean translucent frosted pill with specular highlight
 const pillCls = "group relative inline-flex items-center justify-center overflow-hidden rounded-full border border-foreground/25 bg-foreground/[0.1] px-7 py-3 font-display text-[15px] font-medium text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_8px_24px_-6px_rgba(0,0,0,0.45)] backdrop-blur-md backdrop-saturate-150 transition-all duration-300 ease-brand hover:scale-[1.03] hover:border-primary/60 hover:bg-foreground/[0.18] active:scale-[0.98]";
 function PillInner({ children }: { children: ReactNode }) {
