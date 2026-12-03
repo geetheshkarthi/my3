@@ -84,8 +84,8 @@ function About() {
 
       <section className="relative overflow-x-clip">
         <VideoBackdrop src="/about/drives-bg.mp4" sticky />
-        <div className="relative z-10 flex min-h-[60svh] items-center justify-center px-6 py-20 text-center md:px-10 md:py-28">
-          <h2 className="mx-auto flex flex-col items-center gap-2 text-center text-[clamp(1.25rem,4.6vw,4.5rem)] leading-[1.08] text-white md:gap-3">
+        <div className="relative z-10 flex min-h-[60svh] items-center justify-center px-4 py-20 text-center md:px-10 md:py-28">
+          <h2 className="flex w-full flex-col items-center gap-2 text-center text-[7.1vw] leading-[1.04] text-white md:gap-3 md:text-[7.5vw]">
             <span className="whitespace-nowrap">Creativity Gives Direction</span>
             <span className="whitespace-nowrap">Technology Gives Possibility</span>
             <span className="whitespace-nowrap">Strategy Gives It Purpose.</span>
