@@ -44,92 +44,136 @@ function Work() {
   const bgVideo = useRef<HTMLVideoElement>(null);
   const introFrame = useRef<HTMLIFrameElement>(null);
   const [soundMuted, setSoundMuted] = useState(false);
+  const introRef = useRef(intro);
+  introRef.current = intro;
+  const mutedRef = useRef(false);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const gainRef = useRef<GainNode | null>(null);
+  const bufferRef = useRef<AudioBuffer | null>(null);
+  const sourceRef = useRef<AudioBufferSourceNode | null>(null);
 
-  // unlock the background video element on any user gesture during the 3D ribbon intro
-  // so unmuted playback starts cleanly as soon as the intro finishes
+  const startLoopIfReady = useRef<() => void>(() => {});
+  startLoopIfReady.current = () => {
+    if (introRef.current || sourceRef.current || !bufferRef.current) return;
+    const ctx = audioCtxRef.current;
+    const gain = gainRef.current;
+    if (!ctx || !gain) return;
+    const src = ctx.createBufferSource();
+    src.buffer = bufferRef.current;
+    src.loop = true;
+    src.connect(gain);
+    src.start(0);
+    sourceRef.current = src;
+  };
+
+  // Use Web Audio API GainNode for background sound so volume attenuation works on iPhone/iOS Safari
+  // (iOS treats HTMLMediaElement.volume as read-only 1.0) while keeping the <video> itself muted.
   useEffect(() => {
-    const v = bgVideo.current;
-    if (!v || !intro) return;
-    let primed = false;
-    const prime = () => {
-      if (primed) return;
-      primed = true;
-      v.volume = 0;
-      v.muted = false;
-      v.play().then(() => {
-        v.pause();
-        v.currentTime = 0;
-        v.volume = BG_AUDIO_VOLUME;
-      }).catch(() => {
-        primed = false;
-      });
+    let disposed = false;
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ensureAudio = () => {
+      if (!audioCtxRef.current) {
+        try {
+          const nav = navigator as Navigator & { audioSession?: { type: string } };
+          if (nav.audioSession) nav.audioSession.type = "ambient";
+        } catch {
+          // ignore if unsupported
+        }
+        const ctx = new AudioCtx();
+        const gain = ctx.createGain();
+        gain.gain.value = mutedRef.current ? 0 : BG_AUDIO_VOLUME;
+        gain.connect(ctx.destination);
+        audioCtxRef.current = ctx;
+        gainRef.current = gain;
+      }
+      return audioCtxRef.current;
     };
-    const events = ["pointerdown", "mousedown", "click", "keydown", "touchstart"] as const;
-    events.forEach((ev) => window.addEventListener(ev, prime, { capture: true, passive: true }));
-    const frame = introFrame.current;
-    const bindFrame = () => {
+
+    const ctx = ensureAudio();
+    fetch("/work/work-audio.m4a")
+      .then((r) => r.arrayBuffer())
+      .then((arr) => ctx.decodeAudioData(arr))
+      .then((decoded) => {
+        if (disposed) return;
+        bufferRef.current = decoded;
+        startLoopIfReady.current();
+      })
+      .catch(() => {});
+
+    const events = ["pointerdown", "mousedown", "click", "keydown", "touchstart", "touchend"] as const;
+    const unlock = () => {
+      if (disposed) return;
+      const c = ensureAudio();
+      c.resume().then(() => {
+        if (disposed) return;
+        if (c.state === "running") {
+          setSoundMuted(mutedRef.current);
+          startLoopIfReady.current();
+          detach();
+        }
+      }).catch(() => {});
+    };
+    const detach = () => {
+      events.forEach((ev) => window.removeEventListener(ev, unlock, { capture: true }));
       try {
-        const doc = frame?.contentDocument;
-        if (doc) events.forEach((ev) => doc.addEventListener(ev, prime, { capture: true, passive: true }));
+        const doc = introFrame.current?.contentDocument;
+        if (doc) events.forEach((ev) => doc.removeEventListener(ev, unlock, { capture: true }));
       } catch {
         // ignore cross-origin access
       }
     };
-    bindFrame();
-    frame?.addEventListener("load", bindFrame);
-    return () => {
-      events.forEach((ev) => window.removeEventListener(ev, prime, { capture: true }));
-      frame?.removeEventListener("load", bindFrame);
+    const bindFrame = () => {
       try {
-        const doc = frame?.contentDocument;
-        if (doc) events.forEach((ev) => doc.removeEventListener(ev, prime, { capture: true }));
+        const doc = introFrame.current?.contentDocument;
+        if (doc) events.forEach((ev) => doc.addEventListener(ev, unlock, { capture: true, passive: true }));
       } catch {
-        // ignore
+        // ignore cross-origin access
       }
     };
-  }, [intro]);
 
-  // play the Our Work background video continuously with low-volume audio once the 3D intro finishes;
-  // fall back to muted playback + unmute on first interaction only if the browser blocks unmuted autoplay
+    events.forEach((ev) => window.addEventListener(ev, unlock, { capture: true, passive: true }));
+    bindFrame();
+    const frame = introFrame.current;
+    frame?.addEventListener("load", bindFrame);
+
+    return () => {
+      disposed = true;
+      detach();
+      frame?.removeEventListener("load", bindFrame);
+      try { sourceRef.current?.stop(); } catch { /* already stopped */ }
+      sourceRef.current?.disconnect();
+      sourceRef.current = null;
+      bufferRef.current = null;
+      gainRef.current?.disconnect();
+      gainRef.current = null;
+      audioCtxRef.current?.close().catch(() => {});
+      audioCtxRef.current = null;
+    };
+  }, []);
+
+  // Start the muted visual video and Web Audio loop once the 3D ribbon intro finishes
   useEffect(() => {
     const v = bgVideo.current;
     if (!v || intro) return;
-    let cancelled = false;
-    let unlockCleanup: (() => void) | undefined;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.play().catch(() => {});
 
-    const attachUnlock = () => {
-      const unlock = () => {
-        if (cancelled) return;
-        v.volume = BG_AUDIO_VOLUME;
-        v.muted = false;
-        v.play().then(() => {
-          if (!cancelled) setSoundMuted(false);
-          unlockCleanup?.();
-        }).catch(() => {});
-      };
-      const events = ["pointerdown", "mousedown", "click", "keydown", "touchstart"] as const;
-      events.forEach((ev) => window.addEventListener(ev, unlock, { capture: true, passive: true }));
-      unlockCleanup = () => {
-        events.forEach((ev) => window.removeEventListener(ev, unlock, { capture: true }));
-        unlockCleanup = undefined;
-      };
-    };
-
-    v.volume = BG_AUDIO_VOLUME;
-    v.muted = false;
-    v.play().then(() => {
-      if (!cancelled) setSoundMuted(false);
-    }).catch(() => {
-      if (cancelled) return;
-      v.muted = true;
-      setSoundMuted(true);
-      v.play().catch(() => {});
-      attachUnlock();
-    });
+    const ctx = audioCtxRef.current;
+    if (ctx) {
+      ctx.resume().then(() => {
+        if (ctx.state === "running") {
+          setSoundMuted(mutedRef.current);
+          startLoopIfReady.current();
+        } else {
+          setSoundMuted(true);
+        }
+      }).catch(() => setSoundMuted(true));
+    }
 
     return () => {
-      cancelled = true;
-      unlockCleanup?.();
       v.pause();
     };
   }, [intro]);
@@ -254,15 +298,15 @@ function Work() {
           <video
             ref={bgVideo}
             src="/work/work-bg.mp4"
+            autoPlay
             loop
+            muted
             playsInline
             controls={false}
             disablePictureInPicture
             disableRemotePlayback
             tabIndex={-1}
             preload="auto"
-            onLoadedMetadata={(e) => { e.currentTarget.volume = BG_AUDIO_VOLUME; }}
-            onPlay={(e) => { e.currentTarget.volume = BG_AUDIO_VOLUME; }}
             className="bg-video pointer-events-none h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-black/60" />
@@ -341,13 +385,14 @@ function Work() {
         <button
           type="button"
           onClick={() => {
-            const v = bgVideo.current;
-            if (!v) return;
-            const nextMuted = !v.muted;
-            v.volume = BG_AUDIO_VOLUME;
-            v.muted = nextMuted;
+            const ctx = audioCtxRef.current;
+            const gain = gainRef.current;
+            if (!ctx || !gain) return;
+            const nextMuted = ctx.state !== "running" ? false : !mutedRef.current;
+            mutedRef.current = nextMuted;
             setSoundMuted(nextMuted);
-            if (!nextMuted) v.play().catch(() => {});
+            gain.gain.setValueAtTime(nextMuted ? 0 : BG_AUDIO_VOLUME, ctx.currentTime);
+            ctx.resume().then(() => startLoopIfReady.current()).catch(() => {});
           }}
           className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full border border-foreground/25 bg-black/60 px-4 py-2 font-label text-xs uppercase text-white backdrop-blur-md transition-colors duration-300 hover:border-primary hover:text-primary"
           aria-label={soundMuted ? "Unmute background audio" : "Mute background audio"}
