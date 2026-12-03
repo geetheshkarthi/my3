@@ -83,7 +83,7 @@ export function FogHero() {
     <section ref={box} className="fog-hero">
       <canvas ref={sharp} className="fog-layer" aria-hidden="true" />
       <div className="fog-ui">
-        <h1 className="fog-title"><span>Built on a Different Perspective.</span> <span>Driven by a Bigger Vision.</span></h1>
+        <h1 className="fog-title"><span>Different Perspective</span> <span>Greater Vision</span></h1>
         <div className="fog-cols">
           <ul><li>Websites</li><li>Branding</li><li>Marketing</li></ul>
           <ul><li>Performance</li><li>Technology</li><li>Automation</li></ul>

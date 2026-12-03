@@ -82,18 +82,24 @@ function About() {
     <main>
       <AboutWords />
 
-      <section className="relative flex min-h-[60svh] items-center justify-center overflow-hidden px-6 py-20 text-center md:px-10 md:py-28">
-        <VideoBackdrop src="/about/drives-bg.mp4" />
-        <h2 className="relative z-10 mx-auto max-w-[1200px] text-[40px] leading-[0.95] text-white md:text-[90px]">Creativity Gives It Direction. Technology Gives It Possibility. Strategy Gives It Purpose.</h2>
-      </section>
+      <section className="relative overflow-x-clip">
+        <VideoBackdrop src="/about/drives-bg.mp4" sticky />
+        <div className="relative z-10 flex min-h-[60svh] items-center justify-center px-6 py-20 text-center md:px-10 md:py-28">
+          <h2 className="mx-auto flex flex-col items-center gap-2 text-center text-[clamp(1.25rem,4.6vw,4.5rem)] leading-[1.08] text-white md:gap-3">
+            <span className="whitespace-nowrap">Creativity Gives Direction</span>
+            <span className="whitespace-nowrap">Technology Gives Possibility</span>
+            <span className="whitespace-nowrap">Strategy Gives It Purpose.</span>
+          </h2>
+        </div>
 
-      <section className="grid gap-4 px-6 py-20 md:py-40 md:grid-cols-2 md:px-10">
-        {[["Our Mission", "To empower businesses with exceptional digital experiences, meaningful brand identities and intelligent growth solutions that create lasting value."], ["Our Vision", "To become a trusted global digital partner recognised for creative excellence, technological innovation and the ability to turn ambitious ideas into meaningful outcomes."]].map(([t, d]) => (
-          <article key={t} className={`flex min-h-[120px] md:min-h-[200px] md:min-h-[340px] flex-col justify-between p-6 md:p-8 ${glassCard}`}>
-            <h3 className="text-[40px] leading-tight tracking-[-0.02em] text-primary">{t}</h3>
-            <p className="ml-auto max-w-[420px] text-lg">{d}</p>
-          </article>
-        ))}
+        <div className="relative z-10 grid gap-4 px-6 pb-20 pt-4 md:grid-cols-2 md:px-10 md:pb-32 md:pt-8">
+          {[["Our Mission", "To empower businesses with exceptional digital experiences, meaningful brand identities and intelligent growth solutions that create lasting value."], ["Our Vision", "To become a trusted global digital partner recognised for creative excellence, technological innovation and the ability to turn ambitious ideas into meaningful outcomes."]].map(([t, d]) => (
+            <article key={t} className={`flex min-h-[120px] md:min-h-[200px] md:min-h-[340px] flex-col justify-between p-6 md:p-8 ${glassCard}`}>
+              <h3 className="text-[40px] leading-tight tracking-[-0.02em] text-primary">{t}</h3>
+              <p className="ml-auto max-w-[420px] text-lg text-white/90">{d}</p>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="relative overflow-x-clip px-6 py-20 text-center md:px-10 md:py-28">

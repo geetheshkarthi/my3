@@ -180,7 +180,7 @@ function Work() {
     <>
     {/* the 3D video ribbon plays first, on its own; when it ends, the projects page loads in its place */}
     {intro && (
-      <section className="wk-intro" onMouseEnter={() => setCursorOn(false)}>
+      <section className="wk-intro overflow-hidden" onMouseEnter={() => setCursorOn(false)}>
         <video
           src="/work/intro-bg.mp4"
           autoPlay
@@ -189,7 +189,7 @@ function Work() {
           playsInline
           preload="auto"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover blur-md"
         />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />
         <iframe src="/work-showcase/index.html?intro" title="My3 Digital — selected websites" allow="autoplay; fullscreen" />
