@@ -10,15 +10,13 @@ export const sec = "px-6 py-20 md:py-40 md:px-10";
 export const tilts = ["-rotate-3", "rotate-0", "rotate-2", "-rotate-2", "rotate-0", "rotate-3", "-rotate-1", "rotate-1"];
 export const glassCard = "rounded-3xl border border-foreground/15 bg-foreground/[0.06] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_16px_40px_-16px_rgba(0,0,0,0.5)] backdrop-blur-md backdrop-saturate-150";
 
-// Glass pill button: translucent frosted surface with specular highlight; the blue dot spreads across the whole pill and the arrow slides right on hover / focus / press
-const pillCls = "group relative inline-flex items-center overflow-hidden rounded-full border border-foreground/25 bg-foreground/[0.1] py-1.5 pl-[3.25rem] pr-[3.25rem] font-display text-[15px] font-medium text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_8px_24px_-6px_rgba(0,0,0,0.45)] backdrop-blur-md backdrop-saturate-150 transition-all duration-300 ease-brand hover:scale-[1.03] hover:border-primary/60 active:scale-[0.98]";
+// Glass pill button: clean translucent frosted pill with specular highlight
+const pillCls = "group relative inline-flex items-center justify-center overflow-hidden rounded-full border border-foreground/25 bg-foreground/[0.1] px-7 py-3 font-display text-[15px] font-medium text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_8px_24px_-6px_rgba(0,0,0,0.45)] backdrop-blur-md backdrop-saturate-150 transition-all duration-300 ease-brand hover:scale-[1.03] hover:border-primary/60 hover:bg-foreground/[0.18] active:scale-[0.98]";
 function PillInner({ children }: { children: ReactNode }) {
   return (
     <>
       <span aria-hidden className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent" />
-      <span aria-hidden className="absolute bottom-1.5 left-1.5 top-1.5 w-8 rounded-full bg-primary/90 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.35)] transition-[width] duration-500 ease-brand group-hover:w-[calc(100%-0.75rem)] group-focus-visible:w-[calc(100%-0.75rem)] group-active:w-[calc(100%-0.75rem)]" />
-      <span aria-hidden className="absolute bottom-1.5 left-1.5 top-1.5 flex w-8 items-center justify-center text-primary-foreground transition-[left] duration-500 ease-brand group-hover:left-[calc(100%-2.375rem)] group-focus-visible:left-[calc(100%-2.375rem)] group-active:left-[calc(100%-2.375rem)]">→</span>
-      <span className="relative z-10 transition-colors duration-500 group-hover:text-primary-foreground group-focus-visible:text-primary-foreground group-active:text-primary-foreground">{children}</span>
+      <span className="relative z-10">{children}</span>
     </>
   );
 }
@@ -104,7 +102,7 @@ export function Header() {
           {nav.map((n) => (
             <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/" }} activeProps={{ className: "text-primary" }} className="transition-colors duration-300 ease-brand hover:text-primary">{n.label}</Link>
           ))}
-          <a href={academyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-stretch border border-foreground font-label text-xs uppercase transition-colors duration-300 ease-brand hover:border-[#d2042d] hover:bg-[#d2042d] hover:text-white!"><span className="px-4 py-3">Academy</span></a>
+          <a href={academyUrl} target="_blank" rel="noopener noreferrer" className="transition-colors duration-300 ease-brand hover:text-[#d2042d] active:text-[#d2042d] focus-visible:text-[#d2042d]">Academy</a>
         </nav>
         <button onClick={() => setOpen(true)} aria-label="Open menu" className="-my-3 flex w-11 flex-col gap-2 py-3 lg:hidden"><span className="h-px w-full bg-strong" /><span className="h-px w-full bg-strong" /></button>
       </header>
@@ -120,7 +118,7 @@ export function Header() {
               <div key={n.key} className="menu-row relative overflow-hidden py-2" style={{ "--i": i } as CSSProperties}>
                 {n.to
                   ? <Link to={n.to} onClick={() => setOpen(false)} className="menu-word block font-display text-5xl leading-[1.1] tracking-[-0.04em] hover:text-primary">{n.label}</Link>
-                  : <a href={academyUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="menu-word block font-display text-5xl leading-[1.1] tracking-[-0.04em] text-primary">{n.label}</a>}
+                  : <a href={academyUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="menu-word block font-display text-5xl leading-[1.1] tracking-[-0.04em] transition-colors duration-300 ease-brand hover:text-[#d2042d] active:text-[#d2042d] focus-visible:text-[#d2042d]">{n.label}</a>}
               </div>
             ))}
           </nav>

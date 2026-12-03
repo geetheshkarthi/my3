@@ -17,6 +17,7 @@ export const Route = createFileRoute("/work/")({
 });
 
 const titleCase = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+const BG_AUDIO_VOLUME = 0.15;
 
 /** Text split into words (like Splitting.js), so each word can carry its own outline / fill effects. */
 function Words({ text }: { text: string }) {
@@ -54,6 +55,7 @@ function Work() {
     const attachUnlock = () => {
       const unlock = () => {
         if (cancelled) return;
+        v.volume = BG_AUDIO_VOLUME;
         v.muted = false;
         v.play().then(() => {
           if (!cancelled) setSoundMuted(false);
@@ -68,6 +70,7 @@ function Work() {
       };
     };
 
+    v.volume = BG_AUDIO_VOLUME;
     v.muted = false;
     v.play().then(() => {
       if (!cancelled) setSoundMuted(false);
@@ -286,6 +289,7 @@ function Work() {
             const v = bgVideo.current;
             if (!v) return;
             const nextMuted = !v.muted;
+            v.volume = BG_AUDIO_VOLUME;
             v.muted = nextMuted;
             setSoundMuted(nextMuted);
             if (!nextMuted) v.play().catch(() => {});

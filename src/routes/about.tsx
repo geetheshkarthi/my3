@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { values } from "@/content/site";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { FogHero } from "@/components/site/FogHero";
-import { glassCard, orangeH, PillButton, sec, StackCards } from "@/components/site/ui";
+import { glassCard, orangeH, PillButton, tilts } from "@/components/site/ui";
 
 export const Route = createFileRoute("/about")({
   head: () => ({ meta: [
@@ -105,26 +105,41 @@ function About() {
       <section className="relative overflow-x-clip px-6 py-20 text-center md:px-10 md:py-28">
         <VideoBackdrop src="/about/values-bg.mp4" sticky />
         <div className="relative z-10">
-          <p className="font-label text-xs uppercase text-white/75">What We Stand For</p>
-          <h2 className={`${orangeH} mb-16 mt-4 text-[50px] md:text-[110px]`}>Our Values</h2>
-          <StackCards items={values.map(([t, d]) => ({ title: t, text: d }))} />
+          <div className="sticky top-24 z-0 flex flex-col items-center pt-4">
+            <p className="font-label text-xs uppercase text-white/75">What We Stand For</p>
+            <h2 className={`${orangeH} mt-4 text-[50px] md:text-[110px]`}>Our Values</h2>
+          </div>
+          <div className="relative z-10 mt-[20vh] flex flex-col items-center gap-[22vh] pb-[10vh] md:mt-[28vh] md:gap-[40vh] md:pb-[16vh]">
+            {values.map(([title], i) => (
+              <div
+                key={title}
+                style={{ top: `calc(44vh + ${i * 12}px)` }}
+                className={`sticky w-full max-w-[700px] rounded-3xl border border-foreground/15 bg-black/50 px-10 py-10 text-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_16px_40px_-16px_rgba(0,0,0,0.5)] backdrop-blur-2xl backdrop-saturate-150 ${tilts[i % tilts.length]}`}
+              >
+                <h3 className="text-[36px] font-medium leading-[1] text-white md:text-[64px]">{title}</h3>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="grid gap-12 px-6 py-20 md:py-40 md:grid-cols-2 md:px-10">
-        <div>
-          <h2 className={`${orangeH} text-[50px] md:text-[100px]`}>Different Minds. One Shared Direction.</h2>
+      <section className="relative overflow-x-clip">
+        <VideoBackdrop src="/about/drives-bg.mp4" sticky />
+        <div className="relative z-10 grid gap-12 px-6 py-20 md:grid-cols-2 md:px-10 md:py-32">
+          <div>
+            <h2 className={`${orangeH} text-[50px] md:text-[100px]`}>Different Minds. One Shared Direction.</h2>
+          </div>
+          <ul className="md:ml-auto md:w-[500px]">
+            {["Strategic thinkers who understand business objectives.", "Designers who transform ideas into distinctive visual experiences.", "Developers who build functional, scalable digital solutions.", "Marketing professionals who understand audiences, platforms and performance.", "Creative professionals who bring brands to life through content and communication."].map((t, i) => (
+              <li key={t} className="flex gap-3 border-b border-white/15 py-4 font-display text-xl text-white/90"><span className="text-xs">0{i + 1}</span>{t}</li>
+            ))}
+          </ul>
         </div>
-        <ul className="md:ml-auto md:w-[500px]">
-          {["Strategic thinkers who understand business objectives.", "Designers who transform ideas into distinctive visual experiences.", "Developers who build functional, scalable digital solutions.", "Marketing professionals who understand audiences, platforms and performance.", "Creative professionals who bring brands to life through content and communication."].map((t, i) => (
-            <li key={t} className="flex gap-3 border-b border-border py-4 font-display text-xl"><span className="text-xs">0{i + 1}</span>{t}</li>
-          ))}
-        </ul>
-      </section>
 
-      <section className="px-6 pb-20 md:pb-40 text-center md:px-10">
-        <h2 className="mx-auto max-w-[1100px] text-[36px] leading-tight md:text-[60px]">We Are Just Getting Started. Let's build what's next.</h2>
-        <div className="mt-10"><PillButton to="/contact">Work With Us</PillButton></div>
+        <div className="relative z-10 px-6 pb-20 pt-8 text-center md:px-10 md:pb-36">
+          <h2 className="mx-auto max-w-[1100px] text-[36px] leading-tight text-white md:text-[60px]">We Are Just Getting Started. Let's build what's next.</h2>
+          <div className="mt-10"><PillButton to="/contact">Work With Us</PillButton></div>
+        </div>
       </section>
     </main>
   );
