@@ -1340,7 +1340,7 @@
     window.__INTRO = INTRO;
     const INTRO_IMAGES = ['tejas-infra-one', 'olive-oak', 'habaene', 'nammaswathu', 'ordient-infra', 'infratradehub', 'ordient-ventures', 'bangalore-puppy-farm', 'pestcat', 'shivabakthi', 'siri-trader'];
     const RIB_END = 0.535;   // hand over while the tail of the ribbon is still sweeping off the top right
-    const RIB_START = window.innerWidth <= 640 ? 0.322 : 0.3377;  // opening frame: Tejas Infra One centred, facing the camera (phones bend the ribbon differently)
+    const RIB_START = window.innerWidth <= 640 ? 0.3245 : 0.3377;  // opening frame: Tejas Infra One centred, facing the camera (phones bend the ribbon differently)
     let introDone = false;
 
     let H = Math.max(500, window.innerHeight * 1.0);
@@ -3019,7 +3019,8 @@
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, INTRO ? 1.5 : 2));
         this.renderer.setSize(this.W, this.H, false);
         this.camera.aspect = this.asp;
-        this.camera.fov = this.asp < 16 / 9 ? Math.atan(0.561 / this.asp) * 360 / Math.PI : this.FOV;
+        const k = this.W <= 640 ? 0.375 : 0.561;
+        this.camera.fov = this.asp < 16 / 9 ? Math.atan(k / this.asp) * 360 / Math.PI : this.FOV;
         this.camera.updateProjectionMatrix();
         this.tanH = Math.tan(this.camera.fov * Math.PI / 360);
         this.cols = window.innerWidth <= 640 ? 1 : 2; // phones: one website per row
