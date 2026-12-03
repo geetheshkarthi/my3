@@ -17,7 +17,7 @@ export const Route = createFileRoute("/work/")({
 });
 
 const titleCase = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
-const BG_AUDIO_VOLUME = 0.15;
+const BG_AUDIO_VOLUME = 0.04;
 
 /** Text split into words (like Splitting.js), so each word can carry its own outline / fill effects. */
 function Words({ text }: { text: string }) {
@@ -42,10 +42,55 @@ function Work() {
   const [current, setCurrent] = useState<number | null>(null);
   const [intro, setIntro] = useState(true);
   const bgVideo = useRef<HTMLVideoElement>(null);
+  const introFrame = useRef<HTMLIFrameElement>(null);
   const [soundMuted, setSoundMuted] = useState(false);
 
-  // play the Our Work background video continuously with audio once the 3D intro finishes;
-  // fall back to muted playback + unmute on first interaction if the browser blocks unmuted autoplay
+  // unlock the background video element on any user gesture during the 3D ribbon intro
+  // so unmuted playback starts cleanly as soon as the intro finishes
+  useEffect(() => {
+    const v = bgVideo.current;
+    if (!v || !intro) return;
+    let primed = false;
+    const prime = () => {
+      if (primed) return;
+      primed = true;
+      v.volume = 0;
+      v.muted = false;
+      v.play().then(() => {
+        v.pause();
+        v.currentTime = 0;
+        v.volume = BG_AUDIO_VOLUME;
+      }).catch(() => {
+        primed = false;
+      });
+    };
+    const events = ["pointerdown", "mousedown", "click", "keydown", "touchstart"] as const;
+    events.forEach((ev) => window.addEventListener(ev, prime, { capture: true, passive: true }));
+    const frame = introFrame.current;
+    const bindFrame = () => {
+      try {
+        const doc = frame?.contentDocument;
+        if (doc) events.forEach((ev) => doc.addEventListener(ev, prime, { capture: true, passive: true }));
+      } catch {
+        // ignore cross-origin access
+      }
+    };
+    bindFrame();
+    frame?.addEventListener("load", bindFrame);
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, prime, { capture: true }));
+      frame?.removeEventListener("load", bindFrame);
+      try {
+        const doc = frame?.contentDocument;
+        if (doc) events.forEach((ev) => doc.removeEventListener(ev, prime, { capture: true }));
+      } catch {
+        // ignore
+      }
+    };
+  }, [intro]);
+
+  // play the Our Work background video continuously with low-volume audio once the 3D intro finishes;
+  // fall back to muted playback + unmute on first interaction only if the browser blocks unmuted autoplay
   useEffect(() => {
     const v = bgVideo.current;
     if (!v || intro) return;
@@ -62,10 +107,10 @@ function Work() {
           unlockCleanup?.();
         }).catch(() => {});
       };
-      const events = ["pointerdown", "keydown", "touchstart"] as const;
-      events.forEach((ev) => window.addEventListener(ev, unlock, { passive: true }));
+      const events = ["pointerdown", "mousedown", "click", "keydown", "touchstart"] as const;
+      events.forEach((ev) => window.addEventListener(ev, unlock, { capture: true, passive: true }));
       unlockCleanup = () => {
-        events.forEach((ev) => window.removeEventListener(ev, unlock));
+        events.forEach((ev) => window.removeEventListener(ev, unlock, { capture: true }));
         unlockCleanup = undefined;
       };
     };
@@ -195,7 +240,7 @@ function Work() {
           className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover blur-md"
         />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />
-        <iframe src="/work-showcase/index.html?intro" title="My3 Digital — selected websites" allow="autoplay; fullscreen" />
+        <iframe ref={introFrame} src="/work-showcase/index.html?intro" title="My3 Digital — selected websites" allow="autoplay; fullscreen" />
         <p className="wk-intro-hint" aria-hidden="true">Scroll<span /></p>
       </section>
     )}
@@ -208,6 +253,8 @@ function Work() {
             loop
             playsInline
             preload="auto"
+            onLoadedMetadata={(e) => { e.currentTarget.volume = BG_AUDIO_VOLUME; }}
+            onPlay={(e) => { e.currentTarget.volume = BG_AUDIO_VOLUME; }}
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-black/60" />
