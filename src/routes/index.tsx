@@ -36,13 +36,13 @@ function Index() {
 
   // The 400svh hero: scattered particles gather into the cube while "Not for the Ordinary" sits in the middle (p 0..0.26);
   // once the cube is aligned "Let's Build Together" rises at the top and the cube holds a moment (..0.34); then the cube
-  // breaks into particles again (..0.66); only then does the next section slide up over the hero (p >= 0.667).
+  // breaks into particles again (..0.66); the next section starts sliding up over the hero just before that finishes (p >= 0.5).
   useEffect(() => {
     const update = () => {
       const heroEl = heroRef.current, rest = restRef.current, afterEl = afterHeroRef.current, openEl = openingRef.current;
       if (!heroEl || !rest) return;
       const p = Math.min(1, Math.max(0, -heroEl.getBoundingClientRect().top / Math.max(1, heroEl.offsetHeight - window.innerHeight)));
-      rest.style.backgroundColor = `color-mix(in oklab, var(--background) ${Math.round(Math.min(1, Math.max(0, (p - 0.69) / 0.27)) * 100)}%, transparent)`;
+      rest.style.backgroundColor = `color-mix(in oklab, var(--background) ${Math.round(Math.min(1, Math.max(0, (p - 0.5) / 0.38)) * 100)}%, transparent)`;
       if (openEl) openEl.style.opacity = String(1 - Math.min(1, Math.max(0, (p - 0.14) / 0.1)));
       if (afterEl) {
         const enter = Math.min(1, Math.max(0, (p - 0.24) / 0.1));
@@ -88,7 +88,7 @@ function Index() {
         </div>
       </section>
 
-      <div ref={restRef} className="relative z-20 -mt-[100svh] pt-1" style={{ backgroundColor: "transparent" }}>
+      <div ref={restRef} className="relative z-20 -mt-[150svh] pt-1" style={{ backgroundColor: "transparent" }}>
       {/* Numbers */}
       <section className="mx-6 mt-16 grid gap-3 rounded-[28px] border border-foreground/15 bg-foreground/[0.04] p-3 backdrop-blur-md md:mx-10 md:grid-cols-5">
         {stats.map(([l, v, s, span]) => (
