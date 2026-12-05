@@ -1340,12 +1340,13 @@
     window.__INTRO = INTRO;
     const INTRO_IMAGES = ['tejas-infra-one', 'olive-oak', 'habaene', 'nammaswathu', 'ordient-infra', 'infratradehub', 'ordient-ventures', 'bangalore-puppy-farm', 'pestcat', 'shivabakthi', 'siri-trader'];
     const RIB_END = 0.535;   // hand over while the tail of the ribbon is still sweeping off the top right
-    const RIB_START = window.innerWidth <= 640 ? 0.3245 : 0.3377;  // opening frame: Tejas Infra One centred, facing the camera (phones bend the ribbon differently)
+    let ribStartP = window.innerWidth <= 768 ? 0.328 : 0.3377;  // dynamically refined once WorkRibbonView builds its curve
     let introDone = false;
 
+    const isMobileViewport = () => window.innerWidth <= 768;
     let H = Math.max(500, window.innerHeight * 1.0);
     let aboutDist = H * 1.6;
-    let ribbonDist = H * (window.innerWidth <= 640 ? 2 : 3.6);
+    let ribbonDist = H * (isMobileViewport() ? 2.15 : 3.6);
     let S0 = 0;
     let S1 = H;
     let S2 = H + aboutDist;
@@ -1362,18 +1363,29 @@
     window.views = views;
     window.scrollState = scrollState;
     // intro: you scroll the ribbon from its opening frame (never back before it) to the hand-over point
-    const minY = () => (INTRO ? S3 + ribbonDist * RIB_START : S3);
-    // intro: every wheel / swipe step becomes one GSAP tween toward the new target; a new step takes over
-    // the running tween from wherever it is, so the ribbon glides continuously with no stepping
-    function glideTo(duration) {
+    const minY = () => (INTRO ? S3 + ribbonDist * ribStartP : S3);
+    // intro: GSAP quickTo keeps finger tracking 1:1 silky smooth without restarting an ease curve every frame;
+    // wheel / release fling uses a smooth GSAP inertia tween toward targetScrollY.
+    const introQuickY = gsap.quickTo(scrollState, 'currentScrollY', { duration: 0.28, ease: 'power2.out' });
+    function glideTo(duration, immediateDrag = false) {
       if (!INTRO) return;
+      if (immediateDrag) {
+        gsap.killTweensOf(scrollState, 'currentScrollY');
+        introQuickY(scrollState.targetScrollY);
+        return;
+      }
       gsap.to(scrollState, { currentScrollY: scrollState.targetScrollY, duration, ease: 'power3.out', overwrite: true });
     }
 
     function updateMaxScroll() {
+      const oldS3 = S3;
+      const oldDist = ribbonDist || 1;
+      const prevRibbonP = (scrollState.currentScrollY - oldS3) / oldDist;
+      const prevTargetP = (scrollState.targetScrollY - oldS3) / oldDist;
+
       H = Math.max(500, window.innerHeight * 1.0);
       aboutDist = H * 1.6;
-      ribbonDist = H * (window.innerWidth <= 640 ? 2 : 3.6);
+      ribbonDist = H * (isMobileViewport() ? 2.15 : 3.6);
       S0 = 0;
       S1 = H;
       S2 = H + aboutDist;
@@ -1381,8 +1393,15 @@
       S4 = 2 * H + aboutDist + ribbonDist;
       if (INTRO) S4 = S3 + ribbonDist * RIB_END;
       scrollState.maxScrollY = S4;
-      if (scrollState.targetScrollY < minY()) scrollState.targetScrollY = minY();
-      if (scrollState.currentScrollY < minY()) scrollState.currentScrollY = minY();
+
+      if (INTRO && scrollState.currentScrollY > 0) {
+        gsap.killTweensOf(scrollState, 'currentScrollY');
+        scrollState.currentScrollY = Math.max(minY(), Math.min(S4, S3 + Math.max(ribStartP, prevRibbonP) * ribbonDist));
+        scrollState.targetScrollY = Math.max(minY(), Math.min(S4, S3 + Math.max(ribStartP, prevTargetP) * ribbonDist));
+      } else {
+        if (scrollState.targetScrollY < minY()) scrollState.targetScrollY = minY();
+        if (scrollState.currentScrollY < minY()) scrollState.currentScrollY = minY();
+      }
     }
     window.addEventListener('resize', updateMaxScroll);
 
@@ -1557,29 +1576,32 @@
       const dy = lastTouchY - curY; // swipe up = scroll down
       lastTouchY = curY;
       const nowT = performance.now();
-      const dtT = Math.max(1, nowT - lastTouchT);
-      touchVel = 0.8 * (dy / dtT) + 0.2 * touchVel; // px per ms, smoothed
+      const dtT = Math.max(4, nowT - lastTouchT);
+      touchVel = 0.72 * (dy / dtT) + 0.28 * touchVel; // px per ms, smoothed
       lastTouchT = nowT;
 
+      const touchGain = isMobileViewport() ? 1.35 : 1.0;
       if (dy > 0) {
-        scrollState.targetScrollY = Math.min(S4, scrollState.targetScrollY + dy * (window.innerWidth <= 640 ? 1.55 : 1.0));
-        glideTo(0.7);
+        scrollState.targetScrollY = Math.min(S4, scrollState.targetScrollY + dy * touchGain);
+        glideTo(0.28, true);
         if (views.gallery.instance && !views.gallery.instance.introFinished && scrollState.targetScrollY > 30) {
           views.gallery.instance.skipIntro();
         }
       } else if (dy < 0) {
-        scrollState.targetScrollY = Math.max(minY(), scrollState.targetScrollY + dy * (window.innerWidth <= 640 ? 1.55 : 1.0));
-        glideTo(0.7);
+        scrollState.targetScrollY = Math.max(minY(), scrollState.targetScrollY + dy * touchGain);
+        glideTo(0.28, true);
       }
     }, { passive: true });
 
     window.addEventListener('touchend', () => {
       isTouching = false;
-      // Momentum: keep gliding in the swipe direction after the finger lifts (like native iOS/Android scrolling)
-      if (performance.now() - lastTouchT < 120 && Math.abs(touchVel) > 0.05) {
-        const fling = touchVel * (window.innerWidth <= 640 ? 520 : 300);
+      // Momentum: smooth GSAP inertia after finger lifts
+      if (performance.now() - lastTouchT < 140 && Math.abs(touchVel) > 0.04) {
+        const fling = touchVel * (isMobileViewport() ? 380 : 280);
         scrollState.targetScrollY = Math.max(minY(), Math.min(S4, scrollState.targetScrollY + fling));
-        glideTo(1.2);
+        glideTo(0.95);
+      } else {
+        glideTo(0.45);
       }
       touchVel = 0;
     });
@@ -2548,20 +2570,16 @@
         this.PATH_L = 1;
         this.pathP = [];
         this.pathT = [];
+        this.pathU = [];
 
         this.W = window.innerWidth;
         this.H = window.innerHeight;
         this.asp = 1;
-        this.cols = window.innerWidth <= 640 ? 1 : 2; // phones: one website per row
+        this.cols = this.W <= 640 ? 1 : 2; // phones: one website per row
         this.rows = 2;
         this.tanH = 0.3153;
 
-        // Phones: larger cards so the ribbon fills the screen
-        const PHONE_K = window.innerWidth <= 640 ? 1.6 : 1;
-        this.CARD_W = 2.1 * PHONE_K;
-        this.CARD_H = 1.32 * PHONE_K;
-        this.GAP = 0.03;
-        this.STEP = this.CARD_W + this.GAP;
+        this.syncCardMetrics();
         this.NX = 28;
         this.NY = 3;
         this.GZ = 8;
@@ -2569,9 +2587,26 @@
 
         this.op = new THREE.Vector3();
         this.ot = new THREE.Vector3();
+        this.ou = new THREE.Vector3();
         this.up = new THREE.Vector3();
         this.Y = new THREE.Vector3(0, 1, 0);
         this.vp = new THREE.Vector3();
+      }
+
+      syncCardMetrics() {
+        const mobile = this.W <= 768;
+        const PHONE_K = mobile ? 1.24 : 1;
+        this.CARD_W = 2.1 * PHONE_K;
+        this.CARD_H = 1.32 * PHONE_K;
+        this.GAP = mobile ? 0.09 : 0.03;
+        this.STEP = this.CARD_W + this.GAP;
+      }
+
+      getIntroStart() {
+        // Center card 0 facing the camera along the front arc (~0.515 * PATH_L) regardless of phone curvature
+        const targetHead = 0.515 * this.PATH_L;
+        const pr = Math.min(0.95, Math.max(0.05, targetHead / (this.PATH_L + this.cards.length * this.STEP)));
+        return 0.14 + (0.63 - 0.14) * pr;
       }
 
       setScrollProgress(p) {
@@ -2602,8 +2637,8 @@
       buildPath() {
         const pts = [];
         const PH0 = -1.5, PH1 = Math.PI * 2 + 1.35;
-        // On portrait phones the camera sees much more vertically, so stretch the path to span bottom -> top
-        const yStretch = this.W <= 640 ? Math.min(3.4, (0.561 / Math.max(0.3, this.asp)) / 0.3153 * 0.9) : 1;
+        // Portrait phones keep a balanced vertical curve without steep pinching or overlapping turns
+        const yStretch = this.W <= 768 ? Math.min(1.95, Math.max(1.15, (0.29 / Math.max(0.35, this.asp)) / 0.3153 * 0.85)) : 1;
         const span = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
         const mix = (a, b, t) => a + (b - a) * t;
 
@@ -2626,22 +2661,44 @@
         this.PATH_L = this.path.getLength();
         this.pathP = [];
         this.pathT = [];
+        this.pathU = [];
 
         const SAMPLES = 1200;
+        const Y = new THREE.Vector3(0, 1, 0);
+        const worldUp = new THREE.Vector3();
+        let prevUp = null;
         for (let i = 0; i <= SAMPLES; i++) {
           const u = i / SAMPLES;
-          this.pathP.push(this.path.getPointAt(u));
-          this.pathT.push(this.path.getTangentAt(u));
+          const pt = this.path.getPointAt(u);
+          const tan = this.path.getTangentAt(u).normalize();
+          // Rotation-minimizing Bishop transport blended gently toward upright Y prevents quad twisting
+          worldUp.copy(Y).addScaledVector(tan, -Y.dot(tan));
+          if (worldUp.lengthSq() < 1e-4) worldUp.set(0, 0, 1);
+          worldUp.normalize();
+
+          const curUp = new THREE.Vector3();
+          if (!prevUp) {
+            curUp.copy(worldUp);
+          } else {
+            curUp.copy(prevUp).addScaledVector(tan, -prevUp.dot(tan)).normalize();
+            curUp.lerp(worldUp, 0.08).normalize();
+          }
+          prevUp = curUp;
+
+          this.pathP.push(pt);
+          this.pathT.push(tan);
+          this.pathU.push(curUp);
         }
       }
 
-      at(s, op, ot) {
+      at(s, op, ot, ou) {
         const SAMPLES = 1200;
         const f = Math.min(1, Math.max(0, s / this.PATH_L)) * SAMPLES;
         const i = Math.min(SAMPLES - 1, Math.floor(f));
         const k = f - i;
         op.lerpVectors(this.pathP[i], this.pathP[i + 1], k);
         ot.lerpVectors(this.pathT[i], this.pathT[i + 1], k).normalize();
+        if (ou) ou.lerpVectors(this.pathU[i], this.pathU[i + 1], k).normalize();
       }
 
       initCards() {
@@ -2660,8 +2717,8 @@
           void main() {
             vec2 q = (abs(vUv - 0.5) - 0.5) * vec2(aspect, 1.0) + radius;
             float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
-            float px = fwidth(d), a = 1.0 - smoothstep(-px, px, d);
-            if (a < 0.01) discard;
+            float px = max(fwidth(d), 0.0025), a = 1.0 - smoothstep(-px, px, d);
+            if (a < 0.08) discard;
             vec2 uv = vUv;
             if (!gl_FrontFacing) uv.x = 1.0 - uv.x;
             vec3 c = mix(vec3(0.075), texture2D(map, (uv - 0.5) * cover + 0.5).rgb, ready);
@@ -2980,9 +3037,8 @@
             const k = iy * (this.NX + 1) + ix;
             const lu = ix / this.NX - 0.5;
             const lv = 0.5 - iy / this.NY;
-            this.at(centre + lu * this.CARD_W, this.op, this.ot);
-            this.up.copy(this.Y).addScaledVector(this.ot, -this.Y.dot(this.ot)).normalize();
-            this.vp.copy(this.op).addScaledVector(this.up, lv * this.CARD_H);
+            this.at(centre + lu * this.CARD_W, this.op, this.ot, this.ou);
+            this.vp.copy(this.op).addScaledVector(this.ou, lv * this.CARD_H);
             pos.setXYZ(k, this.vp.x, this.vp.y, this.vp.z);
           }
         }
@@ -3016,19 +3072,28 @@
         this.W = window.innerWidth;
         this.H = window.innerHeight;
         this.asp = this.W / this.H;
+        this.syncCardMetrics();
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, INTRO ? 1.5 : 2));
         this.renderer.setSize(this.W, this.H, false);
         this.camera.aspect = this.asp;
-        const k = this.W <= 640 ? 0.375 : 0.561;
+        const k = this.W <= 768 ? 0.29 : 0.561;
         this.camera.fov = this.asp < 16 / 9 ? Math.atan(k / this.asp) * 360 / Math.PI : this.FOV;
         this.camera.updateProjectionMatrix();
         this.tanH = Math.tan(this.camera.fov * Math.PI / 360);
-        this.cols = window.innerWidth <= 640 ? 1 : 2; // phones: one website per row
+        this.cols = this.W <= 640 ? 1 : 2; // phones: one website per row
         this.rows = Math.ceil(this.WORK_DATA.length / this.cols);
       }
 
       initEvents() {
+        let lastResizeW = this.W;
+        let lastResizeH = this.H;
         window.addEventListener('resize', () => {
+          const nw = window.innerWidth;
+          const nh = window.innerHeight;
+          // Ignore small vertical-only mobile toolbar resizes mid-swipe so the spline never hitches
+          if (Math.abs(nw - lastResizeW) <= 1 && Math.abs(nh - lastResizeH) < 120) return;
+          lastResizeW = nw;
+          lastResizeH = nh;
           this.resize();
           this.buildPath();
         });
@@ -4336,14 +4401,15 @@
       scrollState.targetScrollY = scrollState.currentScrollY = S3;
 
       if (INTRO) {
-        // open on the Tejas frame; from there the visitor scrolls the ribbon through
+        ribStartP = views.work.instance.getIntroStart();
+        // open cleanly on the centered Tejas Infra One card; from there GSAP glides the ribbon through
         const at = (p) => { scrollState.targetScrollY = scrollState.currentScrollY = S3 + ribbonDist * p; };
-        at(RIB_START);
-        // keep the ribbon hidden until its pictures are in, then fade it up (no empty grey cards)
+        at(ribStartP);
+        // keep the ribbon hidden until its pictures are in, then settle smoothly via GSAP
         const gl = views.work.instance.canvas;
-        gl.style.opacity = '0';
+        gsap.set(gl, { opacity: 0, scale: 0.975, transformOrigin: '50% 50%' });
         await Promise.race([views.work.instance.ready, new Promise((r) => setTimeout(r, 2500))]);
-        gsap.to(gl, { opacity: 1, duration: 0.35, ease: 'power1.out' });
+        gsap.to(gl, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' });
       }
     });
   </script>

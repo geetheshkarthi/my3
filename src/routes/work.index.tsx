@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import gsap from "gsap";
 import { websites } from "@/content/site";
 import { PillButton, PillInner, pillGlassCls } from "@/components/site/ui";
 
@@ -41,6 +42,7 @@ function Work() {
   const [intro, setIntro] = useState(true);
   const bgVideo = useRef<HTMLVideoElement>(null);
   const introFrame = useRef<HTMLIFrameElement>(null);
+  const introSection = useRef<HTMLElement>(null);
   const [soundMuted, setSoundMuted] = useState(false);
   const introRef = useRef(intro);
   introRef.current = intro;
@@ -176,27 +178,49 @@ function Work() {
     };
   }, [intro]);
 
-  // the 3D ribbon plays first; when it finishes, it is swapped for this page, which then loads in as usual
+  // the 3D ribbon plays first; when it finishes, GSAP crossfades out the intro into this page smoothly
   useEffect(() => {
+    let handoffTween: gsap.core.Tween | null = null;
+    let finishing = false;
+    const hold = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); };
+    const opts = { capture: true, passive: false } as const;
+    let touchTimer = 0;
+    let wheelTimer = 0;
+
     const on = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin || (e.data as { type?: string } | null)?.type !== "my3-ribbon-done") return;
+      if (finishing || e.origin !== window.location.origin || (e.data as { type?: string } | null)?.type !== "my3-ribbon-done") return;
+      finishing = true;
       window.scrollTo(0, 0);
-      setIntro(false);
-      // swallow only the tail of that gesture so the page opens cleanly at the top without freezing mobile touch
-      const hold = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); };
-      const opts = { capture: true, passive: false } as const;
       window.addEventListener("wheel", hold, opts);
       window.addEventListener("touchmove", hold, opts);
-      setTimeout(() => {
-        window.removeEventListener("touchmove", hold, opts);
-      }, 350);
-      setTimeout(() => {
+      touchTimer = window.setTimeout(() => window.removeEventListener("touchmove", hold, opts), 350);
+      wheelTimer = window.setTimeout(() => {
         window.removeEventListener("wheel", hold, opts);
         window.scrollTo(0, 0);
-      }, 1400);
+      }, 1200);
+
+      const el = introSection.current;
+      if (el) {
+        el.style.pointerEvents = "none";
+        handoffTween = gsap.to(el, {
+          opacity: 0,
+          duration: 0.45,
+          ease: "power2.out",
+          onComplete: () => setIntro(false),
+        });
+      } else {
+        setIntro(false);
+      }
     };
     window.addEventListener("message", on);
-    return () => window.removeEventListener("message", on);
+    return () => {
+      window.removeEventListener("message", on);
+      window.removeEventListener("touchmove", hold, opts);
+      window.removeEventListener("wheel", hold, opts);
+      clearTimeout(touchTimer);
+      clearTimeout(wheelTimer);
+      handoffTween?.kill();
+    };
   }, []);
 
   // start the entrance animations (once the ribbon is done)
@@ -246,7 +270,7 @@ function Work() {
     <>
     {/* the 3D video ribbon plays first, on its own; when it ends, the projects page loads in its place */}
     {intro && (
-      <section className="wk-intro overflow-hidden" data-cursor="hide">
+      <section ref={introSection} className="wk-intro overflow-hidden" data-cursor="hide">
         <video
           src="/work/intro-bg.mp4"
           autoPlay
