@@ -101,7 +101,7 @@ function Index() {
       {/* Who we are */}
       <section className="px-6 pt-20 md:pt-40 md:px-10">
         <h2 className={`${orangeH} text-[50px] md:text-[100px]`}>Who We Are…</h2>
-        <p className="max-w-[1360px] text-[24px] leading-tight md:text-[40px]">Beyond Digital Presence. Into Digital Possibility. At My3 Digital, we combine strategy, design, technology and marketing to build digital ecosystems that work for your business.</p>
+        <p className="max-w-[1360px] text-[24px] leading-tight md:text-[40px]">A global creative and digital growth agency building brands, experiences and impact.</p>
         <div className="mt-6"><PillButton to="/about">Discover My3 Digital</PillButton></div>
       </section>
 
