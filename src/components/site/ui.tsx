@@ -348,10 +348,19 @@ export function SiteCursor() {
   return <div ref={ref} aria-hidden="true" className={`wk-cursor ${on ? "on" : ""} ${view ? "active" : ""}`}><span className="view">VIEW</span></div>;
 }
 
-/** Floating frosted-glass Call + WhatsApp quick actions anchored at bottom-left across all pages. */
+/** Floating frosted-glass Call + WhatsApp quick actions anchored at bottom-right across all pages. */
 export function FloatingContactActions() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const aboveWorkAudio = pathname === "/work" || pathname === "/work/";
+
   return (
-    <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-5 z-30 flex items-center gap-1 rounded-full border border-foreground/20 bg-black/65 p-1 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_12px_32px_-8px_rgba(0,0,0,0.65)] backdrop-blur-md backdrop-saturate-150 md:bottom-6 md:left-6">
+    <div
+      className={`fixed right-5 z-30 flex items-center gap-1 rounded-full border border-foreground/20 bg-black/65 p-1 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_12px_32px_-8px_rgba(0,0,0,0.65)] backdrop-blur-md backdrop-saturate-150 md:right-6 ${
+        aboveWorkAudio
+          ? "bottom-[max(4.5rem,calc(env(safe-area-inset-bottom)+3.25rem))] md:bottom-20"
+          : "bottom-[max(1.25rem,env(safe-area-inset-bottom))] md:bottom-6"
+      }`}
+    >
       <a
         href={contact.phoneHref}
         aria-label={`Call ${contact.phone}`}
