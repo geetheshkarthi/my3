@@ -10,6 +10,7 @@ export const contact = {
   email: "info@my3digital.com",
   phone: "+91 77801 96804",
   phoneHref: "tel:+917780196804",
+  whatsappHref: "https://wa.me/917780196804?text=Hi%20My3%20Digital%2C%20I%27d%20like%20to%20discuss%20a%20project.",
   hyderabad: "Asian Suncity, Kondapur, Hyderabad, Telangana.",
   bangalore: "Our Bangalore operations.",
 };

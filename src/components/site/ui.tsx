@@ -234,6 +234,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2 font-display text-sm">
             <li><a href={`mailto:${contact.email}`} className="hover:text-primary">{contact.email}</a></li>
             <li><a href={contact.phoneHref} className="hover:text-primary">{contact.phone}</a></li>
+            <li><a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className="hover:text-[#25D366]">WhatsApp Chat</a></li>
             <li>Hyderabad · Bangalore · India</li>
           </ul>
         </div>
@@ -345,4 +346,37 @@ export function SiteCursor() {
   }, []);
 
   return <div ref={ref} aria-hidden="true" className={`wk-cursor ${on ? "on" : ""} ${view ? "active" : ""}`}><span className="view">VIEW</span></div>;
+}
+
+/** Floating frosted-glass Call + WhatsApp quick actions anchored at bottom-left across all pages. */
+export function FloatingContactActions() {
+  return (
+    <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-5 z-30 flex items-center gap-1 rounded-full border border-foreground/20 bg-black/65 p-1 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_12px_32px_-8px_rgba(0,0,0,0.65)] backdrop-blur-md backdrop-saturate-150 md:bottom-6 md:left-6">
+      <a
+        href={contact.phoneHref}
+        aria-label={`Call ${contact.phone}`}
+        title={`Call ${contact.phone}`}
+        className="inline-flex items-center gap-2 rounded-full px-3 py-2 font-label text-[11px] uppercase text-white transition-colors duration-300 hover:bg-white/10 hover:text-primary"
+      >
+        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+        <span className="hidden sm:inline">Call</span>
+      </a>
+      <span aria-hidden="true" className="h-4 w-px bg-white/15" />
+      <a
+        href={contact.whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp"
+        className="inline-flex items-center gap-2 rounded-full px-3 py-2 font-label text-[11px] uppercase text-white transition-colors duration-300 hover:bg-[#25D366]/15 hover:text-[#25D366]"
+      >
+        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#25D366]" fill="currentColor" aria-hidden="true">
+          <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.87 11.87 0 0 0 5.76 1.47h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.44ZM12.06 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.9-9.9 9.9Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z" />
+        </svg>
+        <span className="hidden sm:inline">WhatsApp</span>
+      </a>
+    </div>
+  );
 }

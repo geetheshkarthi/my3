@@ -46,16 +46,42 @@ function Contact() {
             <select name="service" required defaultValue="" className={field}><option value="" disabled>What are you looking for? *</option>{services.map((s) => <option key={s}>{s}</option>)}</select>
             <select name="budget" defaultValue="" className={field}><option value="" disabled>Estimated Project Budget</option>{budgets.map((s) => <option key={s}>{s}</option>)}</select>
             <textarea name="message" rows={5} placeholder="Tell Us About Your Project" className={`${field} md:col-span-2`} />
-            <button className="w-fit rounded-full border border-white/30 bg-white/10 px-6 py-3 font-label text-xs uppercase text-white backdrop-blur-md transition-colors duration-300 hover:bg-white hover:text-black">Send enquiry →</button>
+            <div className="flex flex-wrap items-center gap-3 md:col-span-2">
+              <button className="w-fit rounded-full border border-white/30 bg-white/10 px-6 py-3 font-label text-xs uppercase text-white backdrop-blur-md transition-colors duration-300 hover:bg-white hover:text-black">Send enquiry →</button>
+              <a
+                href={contact.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-fit rounded-full border border-[#25D366]/50 bg-[#25D366]/15 px-6 py-3 font-label text-xs uppercase text-white backdrop-blur-md transition-colors duration-300 hover:bg-[#25D366] hover:text-black"
+              >
+                Chat on WhatsApp →
+              </a>
+            </div>
           </form>
         )}
       </section>
 
-      <section className="relative z-10 grid gap-4 px-6 pb-20 md:grid-cols-4 md:px-10 md:pb-40">
-        {[["Email", contact.email, `mailto:${contact.email}`], ["Phone", contact.phone, contact.phoneHref], ["Hyderabad", contact.hyderabad, ""], ["Bangalore", contact.bangalore, ""]].map(([t, v, h]) => (
+      <section className="relative z-10 grid gap-4 px-6 pb-20 sm:grid-cols-2 md:px-10 md:pb-40 lg:grid-cols-5">
+        {[
+          { t: "Email", v: contact.email, h: `mailto:${contact.email}`, external: false },
+          { t: "Phone", v: contact.phone, h: contact.phoneHref, external: false },
+          { t: "WhatsApp", v: "Message Us", h: contact.whatsappHref, external: true },
+          { t: "Hyderabad", v: contact.hyderabad, h: "", external: false },
+          { t: "Bangalore", v: contact.bangalore, h: "", external: false },
+        ].map(({ t, v, h, external }) => (
           <div key={t} className={`flex min-h-[120px] md:min-h-[200px] flex-col justify-between p-6 ${glassCard}`}>
             <p className="font-label text-xs uppercase text-primary">{t}</p>
-            {h ? <a href={h} className="font-display text-xl text-white hover:text-primary">{v}</a> : <p className="font-display text-xl text-white">{v}</p>}
+            {h ? (
+              <a
+                href={h}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="font-display text-xl text-white hover:text-primary"
+              >
+                {v}
+              </a>
+            ) : (
+              <p className="font-display text-xl text-white">{v}</p>
+            )}
           </div>
         ))}
       </section>
