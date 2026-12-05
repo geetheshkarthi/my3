@@ -27,26 +27,19 @@ const portPos = ["mx-auto", "mx-auto md:mx-0 md:mr-auto", "mx-auto md:mx-0 md:ml
 
 function Index() {
   const heroRef = useRef<HTMLElement>(null);
-  const restRef = useRef<HTMLDivElement>(null);
   const afterHeroRef = useRef<HTMLDivElement>(null);
 
-  // Content after the hero slides up over the video, translucent at first and fully opaque once the scrub completes.
+  // Reveal "Let's Build Together" in the shattered-shard void; the next section follows only after the 220svh hero completes.
   useEffect(() => {
     const update = () => {
-      const heroEl = heroRef.current, rest = restRef.current, afterEl = afterHeroRef.current;
-      if (!heroEl || !rest) return;
+      const heroEl = heroRef.current, afterEl = afterHeroRef.current;
+      if (!heroEl || !afterEl) return;
       const p = Math.min(1, Math.max(0, -heroEl.getBoundingClientRect().top / Math.max(1, heroEl.offsetHeight - window.innerHeight)));
-      rest.style.backgroundColor = `color-mix(in oklab, var(--background) ${Math.round(Math.min(1, Math.max(0, (p - 0.55) / 0.45)) * 100)}%, transparent)`;
-      if (afterEl) {
-        // Reveal inside the shattered crystal void (~p 0.34..0.52), then fade smoothly as Numbers rises (~p 0.78..0.95)
-        const enter = Math.min(1, Math.max(0, (p - 0.34) / 0.18));
-        const exit = Math.min(1, Math.max(0, (p - 0.78) / 0.17));
-        const op = enter * (1 - exit);
-        const y = (1 - enter) * 28 - exit * 24;
-        const scale = 0.94 + enter * 0.06;
-        afterEl.style.opacity = String(op);
-        afterEl.style.transform = `translate3d(0, ${y}px, 0) scale(${scale})`;
-      }
+      const enter = Math.min(1, Math.max(0, (p - 0.34) / 0.2));
+      const y = (1 - enter) * 28;
+      const scale = 0.94 + enter * 0.06;
+      afterEl.style.opacity = String(enter);
+      afterEl.style.transform = `translate3d(0, ${y}px, 0) scale(${scale})`;
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -60,11 +53,11 @@ function Index() {
         <div className="sticky top-0 h-[100svh] min-h-[640px] overflow-hidden px-6 md:px-10">
           <HeroCanvas sectionRef={heroRef} />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/50 via-black/10 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-background to-transparent" />
           <div
             ref={afterHeroRef}
             style={{ opacity: 0, transform: "translate3d(0, 28px, 0) scale(0.94)" }}
-            className="pointer-events-none absolute inset-x-6 inset-y-0 z-10 flex flex-col items-center justify-center pb-[12svh] md:inset-x-10"
+            className="pointer-events-none absolute inset-x-6 inset-y-0 z-10 flex flex-col items-center justify-center pb-[8svh] md:inset-x-10"
           >
             <p className="text-center font-display text-[8.8vw] font-medium italic leading-[0.95] tracking-[-0.02em] text-foreground drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] md:text-[5.2vw]">
               {hero.afterTitle}
@@ -78,9 +71,9 @@ function Index() {
         </div>
       </section>
 
-      <div ref={restRef} className="relative z-20 -mt-[100svh] pt-1" style={{ backgroundColor: "transparent" }}>
+      <div className="relative z-20 bg-background pt-16 md:pt-24">
       {/* Numbers */}
-      <section className="mx-6 mt-16 grid gap-3 rounded-[28px] border border-foreground/15 bg-foreground/[0.04] p-3 backdrop-blur-md md:mx-10 md:grid-cols-5">
+      <section className="mx-6 grid gap-3 rounded-[28px] border border-foreground/15 bg-foreground/[0.04] p-3 backdrop-blur-md md:mx-10 md:grid-cols-5">
         {stats.map(([l, v, s, span]) => (
           <div key={l} className={`rounded-2xl border border-foreground/15 bg-foreground/[0.06] p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] backdrop-blur-md ${span}`}>
             <p className="border-b border-border pb-3 text-sm">{l}</p>
