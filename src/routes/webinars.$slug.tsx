@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { img, webinars } from "@/content/site";
-import { BoxButton, glassCard, orangeH } from "@/components/site/ui";
+import { glassCard, orangeH, PillButton } from "@/components/site/ui";
 
 export const Route = createFileRoute("/webinars/$slug")({
   loader: ({ params }) => {
@@ -61,11 +61,11 @@ function WebinarPage() {
               <input name="email" type="email" required placeholder="Email *" className={field} />
               <input name="phone" required placeholder="Phone Number *" className={field} />
               <input name="company" placeholder="Company / Brand Name" className={field} />
-              <button className="w-fit border border-foreground px-6 py-3 font-label text-xs uppercase hover:bg-foreground hover:text-background">{w.price ? `Register & pay ${price(w.price)} →` : "Register free →"}</button>
+              <PillButton type="submit" className="w-fit">{w.price ? `Register & Pay ${price(w.price)}` : "Register Free"}</PillButton>
             </form>
           )}
         </div>
-        <div className="mt-10 text-center"><BoxButton to="/webinars">All webinars</BoxButton></div>
+        <div className="mt-10 text-center"><PillButton to="/webinars">All Webinars</PillButton></div>
       </section>
     </main>
   );

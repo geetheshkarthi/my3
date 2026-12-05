@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { websites } from "@/content/site";
+import { PillButton, PillInner, pillGlassCls } from "@/components/site/ui";
 
 export const Route = createFileRoute("/work/")({
   head: () => ({ meta: [
@@ -181,14 +182,16 @@ function Work() {
       if (e.origin !== window.location.origin || (e.data as { type?: string } | null)?.type !== "my3-ribbon-done") return;
       window.scrollTo(0, 0);
       setIntro(false);
-      // swallow the rest of that scroll gesture so the page opens at the top, as on a normal load
+      // swallow only the tail of that gesture so the page opens cleanly at the top without freezing mobile touch
       const hold = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); };
       const opts = { capture: true, passive: false } as const;
       window.addEventListener("wheel", hold, opts);
       window.addEventListener("touchmove", hold, opts);
       setTimeout(() => {
-        window.removeEventListener("wheel", hold, opts);
         window.removeEventListener("touchmove", hold, opts);
+      }, 350);
+      setTimeout(() => {
+        window.removeEventListener("wheel", hold, opts);
         window.scrollTo(0, 0);
       }, 1400);
     };
@@ -311,15 +314,13 @@ function Work() {
 
       {/* the opened project slides in from the right */}
       <div className="wk-frame" data-lenis-prevent aria-hidden={!active}>
-        <button type="button" className="wk-back inline-flex items-stretch border border-foreground bg-background font-label text-xs uppercase text-foreground transition-colors duration-300 ease-brand hover:border-primary hover:bg-primary hover:text-primary-foreground" onClick={close}><span className="flex items-center border-r border-current px-3">←</span><span className="px-4 py-3">Go back</span></button>
+        <button type="button" className={`wk-back inline-flex items-center px-5 py-2.5 ${pillGlassCls}`} onClick={close}><PillInner>← Go Back</PillInner></button>
         <div className="wk-detail" data-lenis-prevent>
           {site && (
             <div className="wk-detail-in" key={site.slug}>
               <div className="wk-detail-head">
                 <h2 className="wk-detail-title">{site.title}</h2>
-                <a href={site.url} target="_blank" rel="noopener noreferrer" className="wk-visit inline-flex items-stretch border border-foreground font-label text-xs uppercase text-foreground transition-colors duration-300 ease-brand hover:bg-foreground hover:text-background">
-                <span className="px-4 py-3">Visit website</span><span className="flex items-center border-l border-current px-3">↗</span>
-              </a>
+                <PillButton href={site.url} external className="wk-visit shrink-0">Visit Website ↗</PillButton>
               </div>
               <div className="wk-media">
                 <div className="wk-video">
@@ -330,11 +331,14 @@ function Work() {
                 </div>
                 <button
                   type="button"
-                  className="wk-next flex h-12 w-12 shrink-0 items-center justify-center border border-foreground bg-background text-lg text-foreground transition-colors duration-300 ease-brand hover:bg-foreground hover:text-background"
+                  className={`wk-next relative flex w-full shrink-0 items-center justify-center px-5 py-3 text-sm md:h-12 md:w-12 md:px-0 md:py-0 md:text-lg ${pillGlassCls}`}
                   onClick={() => setShowVideo((v) => !v)}
                   aria-label={showVideo ? "Show the website image" : "Play the website video"}
                 >
-                  {showVideo ? "←" : "→"}
+                  <PillInner>
+                    <span className="md:hidden">{showVideo ? "← View Website Image" : "Watch Demo Video →"}</span>
+                    <span className="hidden md:inline">{showVideo ? "←" : "→"}</span>
+                  </PillInner>
                 </button>
               </div>
               <div className="wk-facts">
@@ -363,7 +367,7 @@ function Work() {
             gain.gain.setValueAtTime(nextMuted ? 0 : BG_AUDIO_VOLUME, ctx.currentTime);
             ctx.resume().then(() => startLoopIfReady.current()).catch(() => {});
           }}
-          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full border border-foreground/25 bg-black/60 px-4 py-2 font-label text-xs uppercase text-white backdrop-blur-md transition-colors duration-300 hover:border-primary hover:text-primary"
+          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 inline-flex items-center gap-2 rounded-full border border-foreground/25 bg-black/60 px-4 py-2 font-label text-xs uppercase text-white backdrop-blur-md transition-colors duration-300 hover:border-primary hover:text-primary md:bottom-6 md:right-6"
           aria-label={soundMuted ? "Unmute background audio" : "Mute background audio"}
         >
           {soundMuted ? "Sound Off" : "Sound On"}

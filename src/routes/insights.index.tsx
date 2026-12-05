@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { articles, img } from "@/content/site";
-import { BoxButton, glassCard, orangeH, PageHero } from "@/components/site/ui";
+import { glassCard, orangeH, PageHero, PillButton } from "@/components/site/ui";
 
 export const Route = createFileRoute("/insights/")({
   head: () => ({ meta: [
@@ -50,12 +50,12 @@ function Insights() {
       <section className="px-6 pb-20 md:pb-40 text-center md:px-10">
         <h2 className="text-[36px] leading-tight md:text-[60px]">Stay Ahead of What's Next.</h2>
         <p className="mx-auto mt-4 max-w-[560px]">Thoughtful insights on technology, design and digital growth, delivered straight to your inbox.</p>
-        <form onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; const em = new FormData(f).get("email"); window.location.href = `mailto:info@my3digital.com?subject=Subscribe to My3 Insights&body=Please subscribe ${em}`; }} className="mx-auto mt-8 flex max-w-[520px] gap-2">
-          <input name="email" type="email" required placeholder="Your email address" className="flex-1 border border-foreground bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
-          <button className="border border-foreground px-4 font-label text-xs uppercase hover:bg-foreground hover:text-background">Subscribe to Insights</button>
+        <form onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; const em = new FormData(f).get("email"); window.location.href = `mailto:info@my3digital.com?subject=Subscribe to My3 Insights&body=Please subscribe ${em}`; }} className="mx-auto mt-8 flex max-w-[540px] flex-wrap items-center justify-center gap-3">
+          <input name="email" type="email" required placeholder="Your email address" className="min-w-[220px] flex-1 rounded-full border border-foreground/25 bg-foreground/[0.06] px-5 py-3 text-sm text-foreground backdrop-blur-md outline-none focus:border-primary/60" />
+          <PillButton type="submit">Subscribe to Insights</PillButton>
         </form>
         <p className="mt-3 text-xs text-muted-foreground">We respect your inbox. Only relevant insights and occasional updates.</p>
-        <div className="mt-10"><BoxButton to="/contact">Start a project</BoxButton></div>
+        <div className="mt-10"><PillButton to="/contact">Start a Project</PillButton></div>
       </section>
     </main>
   );

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { contact } from "@/content/site";
-import { glassCard, orangeH, VideoBackdrop } from "@/components/site/ui";
+import { glassCard, orangeH, PillButton, VideoBackdrop } from "@/components/site/ui";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({ meta: [
@@ -47,15 +47,14 @@ function Contact() {
             <select name="budget" defaultValue="" className={field}><option value="" disabled>Estimated Project Budget</option>{budgets.map((s) => <option key={s}>{s}</option>)}</select>
             <textarea name="message" rows={5} placeholder="Tell Us About Your Project" className={`${field} md:col-span-2`} />
             <div className="flex flex-wrap items-center gap-3 md:col-span-2">
-              <button className="w-fit rounded-full border border-white/30 bg-white/10 px-6 py-3 font-label text-xs uppercase text-white backdrop-blur-md transition-colors duration-300 hover:bg-white hover:text-black">Send enquiry →</button>
-              <a
+              <PillButton type="submit" className="w-fit">Send Enquiry</PillButton>
+              <PillButton
                 href={contact.whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-fit rounded-full border border-[#25D366]/50 bg-[#25D366]/15 px-6 py-3 font-label text-xs uppercase text-white backdrop-blur-md transition-colors duration-300 hover:bg-[#25D366] hover:text-black"
+                external
+                className="w-fit border-[#25D366]/45 bg-[#25D366]/15 hover:border-[#25D366] hover:bg-[#25D366]/25"
               >
-                Chat on WhatsApp →
-              </a>
+                Chat on WhatsApp
+              </PillButton>
             </div>
           </form>
         )}

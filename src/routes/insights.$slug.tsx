@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { articles, divisions, img } from "@/content/site";
-import { BoxButton, glassCard, PillButton } from "@/components/site/ui";
+import { glassCard, PillButton } from "@/components/site/ui";
 
 export const Route = createFileRoute("/insights/$slug")({
   loader: ({ params }) => {
@@ -50,7 +50,7 @@ function ArticlePage() {
             <div className={`p-6 ${glassCard}`}>
               <p className="font-label text-xs uppercase text-primary">Related My3 service</p>
               <p className="mt-2 font-display text-2xl">{service.title}</p>
-              <div className="mt-4"><BoxButton to="/services">{a.cta}</BoxButton></div>
+              <div className="mt-4"><PillButton to="/services">{a.cta}</PillButton></div>
             </div>
           )}
         </div>

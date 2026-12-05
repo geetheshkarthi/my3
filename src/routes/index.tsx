@@ -5,7 +5,7 @@ import { CapabilityReel } from "@/components/site/CapabilityReel";
 import { WebsiteCard } from "@/components/site/WebsiteCard";
 import { HeroCanvas } from "@/components/site/HeroCanvas";
 import { approach, articles, capabilities, hero, img, industries, industryImages, pillars, process, stats, websites } from "@/content/site";
-import { BlurHeading, BoxButton, glassCard, orangeH, PillButton, tilts, VideoBackdrop } from "@/components/site/ui";
+import { BlurHeading, glassCard, orangeH, PillButton, tilts, VideoBackdrop } from "@/components/site/ui";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -76,7 +76,7 @@ function Index() {
       <section className="px-6 pt-20 md:pt-40 md:px-10">
         <h2 className={`${orangeH} text-[50px] md:text-[100px]`}>Who We Are…</h2>
         <p className="max-w-[1360px] text-[24px] leading-tight md:text-[40px]">Beyond Digital Presence. Into Digital Possibility. At My3 Digital, we combine strategy, design, technology and marketing to build digital ecosystems that work for your business.</p>
-        <div className="mt-6"><BoxButton to="/about">Discover My3 Digital</BoxButton></div>
+        <div className="mt-6"><PillButton to="/about">Discover My3 Digital</PillButton></div>
       </section>
 
       {/* Capabilities */}
@@ -171,13 +171,13 @@ function Index() {
             </Link>
           ))}
         </div>
-        <div className="mt-8 text-right"><BoxButton to="/insights">Explore all insights</BoxButton></div>
+        <div className="mt-8 text-right"><PillButton to="/insights">Explore All Insights</PillButton></div>
       </section>
 
       {/* Final CTA */}
       <section className="px-6 py-24 text-center md:px-10 md:py-40">
         <h2 className="mx-auto max-w-[1100px] text-[36px] leading-tight md:text-[60px]">Your Next Big Move Starts Here. Let's create something that moves your business forward.</h2>
-        <div className="mt-10 flex justify-center gap-4"><BoxButton to="/contact">Start a Conversation</BoxButton></div>
+        <div className="mt-10 flex justify-center gap-4"><PillButton to="/contact">Start a Conversation</PillButton></div>
       </section>
         </div>
       </div>

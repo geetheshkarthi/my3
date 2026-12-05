@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { websites } from "@/content/site";
+import { PillButton } from "@/components/site/ui";
 
 export const Route = createFileRoute("/work/$slug")({
   loader: ({ params }) => {
@@ -68,9 +69,7 @@ function WorkCaseStudy() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center gap-3 lg:mt-auto lg:pt-10">
-          <a href={w.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-primary px-6 py-3 font-display text-[15px] font-medium text-primary-foreground transition-transform hover:scale-105">
-            Visit website ↗
-          </a>
+          <PillButton href={w.url} external>Visit Website ↗</PillButton>
         </div>
       </aside>
 

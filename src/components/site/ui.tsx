@@ -66,23 +66,47 @@ export function VideoBackdrop({ src, sticky = false }: { src: string; sticky?: b
 }
 
 // Glass pill button: clean translucent frosted pill with specular highlight
-const pillCls = "group relative inline-flex items-center justify-center overflow-hidden rounded-full border border-foreground/25 bg-foreground/[0.1] px-7 py-3 font-display text-[15px] font-medium text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_8px_24px_-6px_rgba(0,0,0,0.45)] backdrop-blur-md backdrop-saturate-150 transition-all duration-300 ease-brand hover:scale-[1.03] hover:border-primary/60 hover:bg-foreground/[0.18] active:scale-[0.98]";
-function PillInner({ children }: { children: ReactNode }) {
+export const pillGlassCls = "group overflow-hidden rounded-full border border-foreground/25 bg-foreground/[0.1] font-display text-[15px] font-medium text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_8px_24px_-6px_rgba(0,0,0,0.45)] backdrop-blur-md backdrop-saturate-150 transition-all duration-300 ease-brand hover:border-primary/60 hover:bg-foreground/[0.18]";
+const pillCls = `relative inline-flex items-center justify-center px-7 py-3 hover:scale-[1.03] active:scale-[0.98] ${pillGlassCls}`;
+
+export function PillInner({ children }: { children: ReactNode }) {
   return (
     <>
       <span aria-hidden className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent" />
-      <span className="relative z-10">{children}</span>
+      <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
     </>
   );
 }
-export function PillButton({ to, href, children }: { to?: LinkProps["to"]; href?: string; children: ReactNode }) {
-  if (to) return <Link to={to} className={pillCls}><PillInner>{children}</PillInner></Link>;
-  return <a href={href} className={pillCls}><PillInner>{children}</PillInner></a>;
-}
-const boxCls = "inline-flex items-stretch border border-foreground font-label text-xs uppercase transition-colors duration-300 ease-brand hover:bg-foreground hover:text-background";
-export function BoxButton({ to, href, children }: { to?: LinkProps["to"]; href?: string; children: ReactNode }) {
-  const inner = <><span className="px-4 py-3">{children}</span><span className="flex items-center border-l border-current px-3">→</span></>;
-  return to ? <Link to={to} className={boxCls}>{inner}</Link> : <a href={href} className={boxCls}>{inner}</a>;
+
+type PillButtonProps = {
+  to?: LinkProps["to"];
+  href?: string;
+  external?: boolean;
+  onClick?: () => void;
+  type?: "button" | "submit";
+  className?: string;
+  children: ReactNode;
+};
+
+export function PillButton({ to, href, external, onClick, type = "button", className = "", children }: PillButtonProps) {
+  const cls = className ? `${pillCls} ${className}` : pillCls;
+  if (to) return <Link to={to} className={cls}><PillInner>{children}</PillInner></Link>;
+  if (href) {
+    return (
+      <a
+        href={href}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        className={cls}
+      >
+        <PillInner>{children}</PillInner>
+      </a>
+    );
+  }
+  return (
+    <button type={type} onClick={onClick} className={cls}>
+      <PillInner>{children}</PillInner>
+    </button>
+  );
 }
 
 /** Tilted outlined cards that stack on top of each other while scrolling. */
