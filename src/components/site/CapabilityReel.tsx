@@ -45,17 +45,14 @@ export function CapabilityReel() {
     <section ref={secRef} id="services" className="cap" aria-labelledby="cap-heading" style={{ height: `${N * 90 + 40}svh` }}>
       <div className="cap-pin">
         <h2 id="cap-heading" className="cap-title">Our Capabilities</h2>
-        {capabilities.map(([title, text, tags], i) => (
+        {capabilities.map(([title], i) => (
           <article key={title} ref={(el) => { cardRefs.current[i] = el; }} className="cap-card">
             <Link to="/services">
               <div className="cap-poster"><img src={capabilityImages[i]} alt={title} width="1200" height="675" decoding="async" /></div>
               <div className="cap-caption">
                 <div>
                   <h3>{title}</h3>
-                  <p className="cap-text">{text}</p>
-                  <p className="cap-meta">{tags.split(" · ").map((t) => <span key={t}>{t}</span>)}</p>
                 </div>
-                <span className="cap-open" aria-hidden="true">↗</span>
               </div>
             </Link>
           </article>

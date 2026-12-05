@@ -3,7 +3,6 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   Check,
   X,
 } from "lucide-react";
@@ -492,12 +491,6 @@ export function ColorStackShowcase({ reduceMotion }: ColorStackShowcaseProps) {
                                 {itemTitle}
                               </span>
                             </span>
-                            <ArrowUpRight
-                              aria-hidden="true"
-                              className={`size-3.5 shrink-0 opacity-50 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 ${
-                                isCreamTray ? "text-[#4024D6]" : "text-white"
-                              }`}
-                            />
                           </button>
                         ))}
                       </div>

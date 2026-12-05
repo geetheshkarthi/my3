@@ -4,7 +4,7 @@ import { IndustryStrip } from "@/components/site/IndustryStrip";
 import { CapabilityReel } from "@/components/site/CapabilityReel";
 import { WebsiteCard } from "@/components/site/WebsiteCard";
 import { HeroCanvas } from "@/components/site/HeroCanvas";
-import { approach, articles, capabilities, hero, img, industries, industryImages, pillars, process, stats, websites } from "@/content/site";
+import { approach, articles, capabilities, hero, img, industries, industryImages, process, stats, websites } from "@/content/site";
 import { BlurHeading, glassCard, orangeH, PillButton, tilts, VideoBackdrop } from "@/components/site/ui";
 
 export const Route = createFileRoute("/")({
@@ -121,9 +121,7 @@ function Index() {
       <section className="px-6 text-center md:px-10">
         <div>
         <div className="sticky top-16 z-0 flex flex-col items-center pt-8">
-          <p className="font-display text-[32px] tracking-[-0.04em] text-primary md:text-[66px]">The My3 Approach</p>
           <h2 className="mt-6 text-[50px] leading-[0.95] md:text-[120px]">We Think Beyond Deliverables.</h2>
-          <p className="mx-auto mt-8 max-w-[720px]">A website is more than a design. A campaign is more than an advertisement. And a brand is more than a logo.</p>
         </div>
         <div className="relative z-10 mt-[30vh] md:mt-[45vh] flex flex-col items-center gap-[30vh] md:gap-[45vh] pb-[10vh]">
           {approach.map(([t, d], i) => (
@@ -141,7 +139,6 @@ function Index() {
       <section className="text-center">
         <span className="inline-flex items-center gap-2 rounded-md bg-secondary px-3 py-1.5 text-xs text-secondary-foreground">◎ Industries</span>
         <h2 className="mx-auto mt-6 max-w-[1300px] px-6 font-display text-[34px] leading-tight tracking-[-0.02em] text-primary md:text-[64px]">Different Industries. Distinct Digital Needs.</h2>
-        <p className="mx-auto mt-5 max-w-[760px] px-6 text-base md:text-xl">We work with businesses across industries, understanding that every market has its own audience, challenges and opportunities.</p>
         <p className="mx-auto mt-5 max-w-[1100px] px-6 font-display text-base text-muted-foreground md:text-lg">{industries.join(" · ")}</p>
         <IndustryStrip />
         <div className="mt-10"><PillButton to="/work">View Our Work</PillButton></div>
@@ -167,22 +164,7 @@ function Index() {
       {/* Testimonials */}
       <section className="px-6 text-center md:px-10">
         <h2 className={`${orangeH} mx-auto max-w-[1300px] text-[40px] md:text-[66px]`}>Built on Trust. Strengthened by Partnerships.</h2>
-        <p className="mx-auto mt-6 max-w-[640px]">Great work is not just about what we create. It is also about the relationships we build along the way.</p>
         <div className="mt-8"><PillButton to="/contact">Discuss Your Project</PillButton></div>
-      </section>
-
-      {/* Pillars */}
-      <section className="px-6 py-20 md:py-40 md:px-10">
-        <h2 className={`${orangeH} mb-16 whitespace-nowrap text-[10vw] md:ml-[5%] md:text-[120px]`}>Why My3 Digital?</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {pillars.map(([t, s, d]) => (
-            <article key={t} className={`flex min-h-[120px] md:min-h-[200px] md:min-h-[340px] flex-col justify-between p-6 md:p-8 ${glassCard}`}>
-              <div><h3 className="max-w-[300px] text-[26px] leading-tight tracking-[-0.02em]">{t}</h3><p className="mt-2 font-label text-xs uppercase text-primary">{s}</p></div>
-              <p className="ml-auto max-w-[300px] text-sm">{d}</p>
-            </article>
-          ))}
-        </div>
-        <div className="mt-16 text-center"><PillButton to="/services">Explore Our Services</PillButton></div>
       </section>
 
       {/* Insights */}

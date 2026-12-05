@@ -344,7 +344,7 @@ function Work() {
             <div className="wk-detail-in" key={site.slug}>
               <div className="wk-detail-head">
                 <h2 className="wk-detail-title">{site.title}</h2>
-                <PillButton href={site.url} external className="wk-visit shrink-0">Visit Website ↗</PillButton>
+                <PillButton href={site.url} external className="wk-visit shrink-0">Visit Website</PillButton>
               </div>
               <div className="wk-media">
                 <div className="wk-video">

@@ -69,7 +69,7 @@ function WorkCaseStudy() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center gap-3 lg:mt-auto lg:pt-10">
-          <PillButton href={w.url} external>Visit Website ↗</PillButton>
+          <PillButton href={w.url} external>Visit Website</PillButton>
         </div>
       </aside>
 
