@@ -34,6 +34,7 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
+      touch-action: none;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
@@ -1346,7 +1347,7 @@
     const isMobileViewport = () => window.innerWidth <= 768;
     let H = Math.max(500, window.innerHeight * 1.0);
     let aboutDist = H * 1.6;
-    let ribbonDist = H * (isMobileViewport() ? 2.15 : 3.6);
+    let ribbonDist = H * (isMobileViewport() ? 4.6 : 3.6);   // phones: a longer scroll, so one flick does not run the whole ribbon
     let S0 = 0;
     let S1 = H;
     let S2 = H + aboutDist;
@@ -1385,7 +1386,7 @@
 
       H = Math.max(500, window.innerHeight * 1.0);
       aboutDist = H * 1.6;
-      ribbonDist = H * (isMobileViewport() ? 2.15 : 3.6);
+      ribbonDist = H * (isMobileViewport() ? 4.6 : 3.6);
       S0 = 0;
       S1 = H;
       S2 = H + aboutDist;
@@ -1580,7 +1581,7 @@
       touchVel = 0.72 * (dy / dtT) + 0.28 * touchVel; // px per ms, smoothed
       lastTouchT = nowT;
 
-      const touchGain = isMobileViewport() ? 1.35 : 1.0;
+      const touchGain = isMobileViewport() ? 1.15 : 1.0;
       if (dy > 0) {
         scrollState.targetScrollY = Math.min(S4, scrollState.targetScrollY + dy * touchGain);
         glideTo(0.28, true);

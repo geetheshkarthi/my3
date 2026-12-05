@@ -178,6 +178,16 @@ function Work() {
     };
   }, [intro]);
 
+  // while the ribbon plays, the page behind it must not scroll: on a phone the browser would take every swipe
+  // for scrolling that page (and cancel it for the ribbon), and the footer would slide into view
+  useEffect(() => {
+    if (!intro) return;
+    const html = document.documentElement;
+    html.classList.add("wk-intro-lock");
+    window.scrollTo(0, 0);
+    return () => { html.classList.remove("wk-intro-lock"); };
+  }, [intro]);
+
   // the 3D ribbon plays first; when it finishes, GSAP crossfades out the intro into this page smoothly
   useEffect(() => {
     let handoffTween: gsap.core.Tween | null = null;
@@ -193,7 +203,7 @@ function Work() {
       window.scrollTo(0, 0);
       window.addEventListener("wheel", hold, opts);
       window.addEventListener("touchmove", hold, opts);
-      touchTimer = window.setTimeout(() => window.removeEventListener("touchmove", hold, opts), 350);
+      touchTimer = window.setTimeout(() => window.removeEventListener("touchmove", hold, opts), 700);
       wheelTimer = window.setTimeout(() => {
         window.removeEventListener("wheel", hold, opts);
         window.scrollTo(0, 0);
@@ -206,7 +216,12 @@ function Work() {
           opacity: 0,
           duration: 0.45,
           ease: "power2.out",
-          onComplete: () => setIntro(false),
+          onComplete: () => {
+            setIntro(false);
+            // open at the top of the projects, never part-way down (or at the footer)
+            window.scrollTo(0, 0);
+            requestAnimationFrame(() => window.scrollTo(0, 0));
+          },
         });
       } else {
         setIntro(false);

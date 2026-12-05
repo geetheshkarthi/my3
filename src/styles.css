@@ -727,6 +727,7 @@ body { overflow-x: clip; }
 
 /* Our Work: the 3D ribbon intro above the project panels */
 .wk-intro { position: fixed; inset: 0; z-index: 40; background: #000; touch-action: none; overscroll-behavior: none; }
+html.wk-intro-lock, html.wk-intro-lock body { overflow: hidden !important; overscroll-behavior: none; }  /* the page behind the ribbon intro stays put */
 .wk-intro iframe { position: relative; z-index: 1; display: block; width: 100%; height: 100%; border: 0; background: transparent; touch-action: none; }
 /* "Scroll" hint along the bottom of the ribbon intro (lets the wheel / swipe pass straight through to the ribbon) */
 .wk-intro-hint {
