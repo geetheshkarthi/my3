@@ -4,10 +4,12 @@ const TOTAL = 60;
 const src = (i: number) => `/hero-frames/frame_${String(i + 1).padStart(3, "0")}.webp`;
 
 /**
- * Scroll-scrubbed crystal cube <-> particles frame player driven by the parent section's scroll progress.
- * `reverse`: starts as scattered particles and gathers into the cube as you scroll (frames played backwards).
+ * Scroll-scrubbed crystal cube <-> particles frame player driven by the parent section's scroll progress p (0..1).
+ * Plain mode: frames play forwards over p = 0..scrubEnd (cube bursts into particles).
+ * `gather`: [gatherEnd, holdEnd, breakEnd] plays it as scattered particles that gather into the cube (frames backwards,
+ * p = 0..gatherEnd), the cube holds (..holdEnd), then bursts into particles again (frames forwards, ..breakEnd).
  */
-export function HeroCanvas({ sectionRef, scrubEnd = 1, reverse = false }: { sectionRef: React.RefObject<HTMLElement | null>; scrubEnd?: number; reverse?: boolean }) {
+export function HeroCanvas({ sectionRef, scrubEnd = 1, gather }: { sectionRef: React.RefObject<HTMLElement | null>; scrubEnd?: number; gather?: readonly [number, number, number] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1, reverse = false }: { sect
       im.src = src(i);
       return im;
     });
-    let target = reverse ? TOTAL - 1 : 0, current = target, mx = 0, my = 0, tx = 0, ty = 0, raf = 0;
+    let target = gather ? TOTAL - 1 : 0, current = target, mx = 0, my = 0, tx = 0, ty = 0, raf = 0;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -31,8 +33,14 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1, reverse = false }: { sect
       if (!el) return;
       const r = el.getBoundingClientRect();
       const raw = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
+      if (gather) {
+        const [g, h, b] = gather;
+        const q = raw < g ? 1 - raw / g : raw < h ? 0 : Math.min(1, (raw - h) / Math.max(0.01, b - h));
+        target = q * (TOTAL - 1);
+        return;
+      }
       const p = Math.min(1, raw / Math.max(0.01, scrubEnd));
-      target = (reverse ? 1 - p : p) * (TOTAL - 1);
+      target = p * (TOTAL - 1);
     };
     const onMove = (e: MouseEvent) => {
       tx = e.clientX / window.innerWidth - 0.5;
@@ -84,7 +92,7 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1, reverse = false }: { sect
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousemove", onMove);
     };
-  }, [sectionRef, scrubEnd, reverse]);
+  }, [sectionRef, scrubEnd, gather]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />;
 }

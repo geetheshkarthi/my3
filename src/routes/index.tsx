@@ -25,24 +25,27 @@ export const Route = createFileRoute("/")({
 // Cards rise from the bottom in a repeating middle -> left -> right order
 const portPos = ["mx-auto", "mx-auto md:mx-0 md:mr-auto", "mx-auto md:mx-0 md:ml-auto"];
 
+/** hero scroll phases (fractions of the hero): cube formed at 0.26, holds until 0.34, particles dispersed again by 0.66 */
+const HERO_PHASES = [0.26, 0.34, 0.66] as const;
+
 function Index() {
   const heroRef = useRef<HTMLElement>(null);
   const restRef = useRef<HTMLDivElement>(null);
   const afterHeroRef = useRef<HTMLDivElement>(null);
   const openingRef = useRef<HTMLDivElement>(null);
 
-  // First half of the 300svh hero plays backwards: scattered particles gather into the cube while
-  // "Not for the Ordinary" sits in the middle; once the cube is aligned "Let's Build Together" rises at the top.
-  // After that (p >= 0.5) the lower section slides up over the hero as before.
+  // The 400svh hero: scattered particles gather into the cube while "Not for the Ordinary" sits in the middle (p 0..0.26);
+  // once the cube is aligned "Let's Build Together" rises at the top and the cube holds a moment (..0.34); then the cube
+  // breaks into particles again (..0.66); only then does the next section slide up over the hero (p >= 0.667).
   useEffect(() => {
     const update = () => {
       const heroEl = heroRef.current, rest = restRef.current, afterEl = afterHeroRef.current, openEl = openingRef.current;
       if (!heroEl || !rest) return;
       const p = Math.min(1, Math.max(0, -heroEl.getBoundingClientRect().top / Math.max(1, heroEl.offsetHeight - window.innerHeight)));
-      rest.style.backgroundColor = `color-mix(in oklab, var(--background) ${Math.round(Math.min(1, Math.max(0, (p - 0.52) / 0.42)) * 100)}%, transparent)`;
-      if (openEl) openEl.style.opacity = String(1 - Math.min(1, Math.max(0, (p - 0.26) / 0.12)));
+      rest.style.backgroundColor = `color-mix(in oklab, var(--background) ${Math.round(Math.min(1, Math.max(0, (p - 0.69) / 0.27)) * 100)}%, transparent)`;
+      if (openEl) openEl.style.opacity = String(1 - Math.min(1, Math.max(0, (p - 0.14) / 0.1)));
       if (afterEl) {
-        const enter = Math.min(1, Math.max(0, (p - 0.36) / 0.12));
+        const enter = Math.min(1, Math.max(0, (p - 0.24) / 0.1));
         const y = (1 - enter) * 28;
         const scale = 0.94 + enter * 0.06;
         afterEl.style.opacity = String(enter);
@@ -57,9 +60,9 @@ function Index() {
   return (
     <main>
       {/* Hero */}
-      <section ref={heroRef} className="theme-dark-scope relative h-[300svh]">
+      <section ref={heroRef} className="theme-dark-scope relative h-[400svh]">
         <div className="sticky top-0 h-[100svh] min-h-[640px] overflow-hidden px-6 md:px-10">
-          <HeroCanvas sectionRef={heroRef} scrubEnd={0.5} reverse />
+          <HeroCanvas sectionRef={heroRef} gather={HERO_PHASES} />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/50 via-black/10 to-transparent" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background to-transparent" />
           <div
