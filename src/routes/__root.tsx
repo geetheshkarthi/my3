@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Footer, Header, ScrollFX } from "../components/site/ui";
+import { Footer, Header, ScrollFX, SiteCursor } from "../components/site/ui";
 import { SmoothScroll } from "../components/site/SmoothScroll";
 
 function NotFoundComponent() {
@@ -142,6 +142,7 @@ function RootComponent() {
         <Header />
         <ScrollFX />
         <SmoothScroll />
+        <SiteCursor />
         <Outlet />
         <Footer />
       </div>

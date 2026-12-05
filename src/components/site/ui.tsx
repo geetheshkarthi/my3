@@ -275,3 +275,74 @@ export function ScrollFX() {
   }, []);
   return null;
 }
+
+/** Sitewide trailing circle cursor (fine pointers only); expands to a VIEW disc over [data-cursor="view"]. */
+export function SiteCursor() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+  const [view, setView] = useState(false);
+  const pathname = useRouterState({ select: (st) => st.location.pathname });
+
+  useEffect(() => {
+    setView(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const c = ref.current;
+    if (!c) return;
+    const html = document.documentElement;
+    html.classList.add("wk-nocursor");
+
+    const pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    const mouse = { ...pos };
+    let raf = 0;
+
+    const syncTarget = (target: EventTarget | null) => {
+      const el = target instanceof Element ? target.closest("[data-cursor]") : null;
+      const mode = el?.getAttribute("data-cursor");
+      if (mode === "hide" || target instanceof HTMLIFrameElement) {
+        setOn(false);
+        setView(false);
+      } else {
+        setOn(true);
+        setView(mode === "view");
+      }
+    };
+
+    const onMove = (e: MouseEvent) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      syncTarget(e.target);
+    };
+    const onOut = (e: MouseEvent) => {
+      if (!e.relatedTarget) {
+        setOn(false);
+        setView(false);
+      }
+    };
+    const onClick = () => {
+      requestAnimationFrame(() => syncTarget(document.elementFromPoint(mouse.x, mouse.y)));
+    };
+    const loop = () => {
+      pos.x += (mouse.x - pos.x) * 0.35;
+      pos.y += (mouse.y - pos.y) * 0.35;
+      c.style.transform = `translate(${pos.x}px, ${pos.y}px) translate(-50%, -50%)`;
+      raf = requestAnimationFrame(loop);
+    };
+
+    window.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("click", onClick, { passive: true });
+    document.addEventListener("mouseout", onOut);
+    raf = requestAnimationFrame(loop);
+    return () => {
+      html.classList.remove("wk-nocursor");
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("click", onClick);
+      document.removeEventListener("mouseout", onOut);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return <div ref={ref} aria-hidden="true" className={`wk-cursor ${on ? "on" : ""} ${view ? "active" : ""}`}><span className="view">VIEW</span></div>;
+}

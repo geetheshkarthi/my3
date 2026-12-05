@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { values } from "@/content/site";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { FogHero } from "@/components/site/FogHero";
-import { glassCard, orangeH, PillButton, tilts, VideoBackdrop } from "@/components/site/ui";
+import { glassCard, orangeH, PillButton, VideoBackdrop } from "@/components/site/ui";
+import { OurValuesShowcase } from "@/components/about/OurValuesShowcase";
 
 export const Route = createFileRoute("/about")({
   head: () => ({ meta: [
@@ -82,26 +83,7 @@ function About() {
         </div>
       </section>
 
-      <section className="relative overflow-x-clip px-6 py-20 text-center md:px-10 md:py-28">
-        <VideoBackdrop src="/about/values-bg.mp4" sticky />
-        <div className="relative z-10">
-          <div className="sticky top-24 z-0 flex flex-col items-center pt-4">
-            <p className="font-label text-xs uppercase text-white/75">What We Stand For</p>
-            <h2 className={`${orangeH} mt-4 text-[50px] md:text-[110px]`}>Our Values</h2>
-          </div>
-          <div className="relative z-10 mt-[20vh] flex flex-col items-center gap-[22vh] pb-[10vh] md:mt-[28vh] md:gap-[40vh] md:pb-[16vh]">
-            {values.map(([title], i) => (
-              <div
-                key={title}
-                style={{ top: `calc(44vh + ${i * 12}px)` }}
-                className={`sticky w-full max-w-[700px] rounded-3xl border border-foreground/15 bg-black/50 px-10 py-10 text-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_16px_40px_-16px_rgba(0,0,0,0.5)] backdrop-blur-2xl backdrop-saturate-150 ${tilts[i % tilts.length]}`}
-              >
-                <h3 className="text-[36px] font-medium leading-[1] text-white md:text-[64px]">{title}</h3>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <OurValuesShowcase />
 
       <section className="relative overflow-x-clip">
         <VideoBackdrop src="/about/drives-bg.mp4" sticky />

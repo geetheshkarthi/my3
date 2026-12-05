@@ -22,11 +22,17 @@ export function SmoothScroll() {
         smoothWheel: true,
         wheelMultiplier: 0.9,
       });
+      (window as Window & { __my3Lenis?: unknown }).__my3Lenis = lenis;
       const loop = (time: number) => { lenis?.raf(time); raf = requestAnimationFrame(loop); };
       raf = requestAnimationFrame(loop);
     })();
 
-    return () => { disposed = true; cancelAnimationFrame(raf); lenis?.destroy(); };
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      delete (window as Window & { __my3Lenis?: unknown }).__my3Lenis;
+      lenis?.destroy();
+    };
   }, []);
 
   return null;

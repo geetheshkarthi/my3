@@ -27,11 +27,8 @@ function Words({ text }: { text: string }) {
 
 function Work() {
   const root = useRef<HTMLDivElement>(null);
-  const cursor = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState(false);
-  const [cursorOn, setCursorOn] = useState(false);
-  const [overSite, setOverSite] = useState(false);
   // the open project shows its image first; the arrow button slides to its video
   const [showVideo, setShowVideo] = useState(false);
   const detailVideo = useRef<HTMLVideoElement>(null);
@@ -230,32 +227,6 @@ function Work() {
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, [intro]);
 
-  // trailing circle cursor (mouse only): replaces the normal arrow everywhere on this page
-  useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    const html = document.documentElement;
-    html.classList.add("wk-nocursor");
-    const show = () => setCursorOn(true);
-    const hide = (e: MouseEvent) => { if (!e.relatedTarget) setCursorOn(false); };
-    window.addEventListener("mousemove", show);
-    document.addEventListener("mouseout", hide);
-    return () => { html.classList.remove("wk-nocursor"); window.removeEventListener("mousemove", show); document.removeEventListener("mouseout", hide); };
-  }, []);
-  useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    const c = cursor.current; if (!c) return;
-    const pos = { x: innerWidth / 2, y: innerHeight / 2 }, mouse = { ...pos };
-    const move = (e: MouseEvent) => { mouse.x = e.clientX; mouse.y = e.clientY; };
-    let raf = 0;
-    const loop = () => {
-      pos.x += (mouse.x - pos.x) * 0.35; pos.y += (mouse.y - pos.y) * 0.35;
-      c.style.transform = `translate(${pos.x}px, ${pos.y}px) translate(-50%, -50%)`;
-      raf = requestAnimationFrame(loop);
-    };
-    window.addEventListener("mousemove", move); raf = requestAnimationFrame(loop);
-    return () => { window.removeEventListener("mousemove", move); cancelAnimationFrame(raf); };
-  }, []);
-
   // Esc closes the open project; the page underneath doesn't scroll while it is open
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
@@ -264,7 +235,7 @@ function Work() {
     return () => { window.removeEventListener("keydown", key); document.documentElement.style.overflow = ""; };
   }, [active]);
 
-  const open = (i: number) => { setCurrent(i); setShowVideo(false); setActive(true); setOverSite(false); };
+  const open = (i: number) => { setCurrent(i); setShowVideo(false); setActive(true); };
   const close = () => { setActive(false); setTimeout(() => setCurrent((c) => (document.querySelector(".wk.active") ? c : null)), 2000); };
   const site = current != null ? websites[current] : null;
 
@@ -272,7 +243,7 @@ function Work() {
     <>
     {/* the 3D video ribbon plays first, on its own; when it ends, the projects page loads in its place */}
     {intro && (
-      <section className="wk-intro overflow-hidden" onMouseEnter={() => setCursorOn(false)}>
+      <section className="wk-intro overflow-hidden" data-cursor="hide">
         <video
           src="/work/intro-bg.mp4"
           autoPlay
@@ -325,11 +296,9 @@ function Work() {
                 role="button"
                 tabIndex={0}
                 aria-label={`Open ${titleCase(w.title)}`}
+                data-cursor={active ? undefined : "view"}
                 onClick={() => open(i)}
                 onKeyDown={(e) => { if (e.key === "Enter") open(i); }}
-                onMouseEnter={() => setOverSite(true)}
-                onMouseMove={() => setOverSite(true)}
-                onMouseLeave={() => setOverSite(false)}
               >
                 <div className="slides">
                   <img loading="lazy" src={w.image} alt={`${titleCase(w.title)} website`} />
@@ -400,8 +369,6 @@ function Work() {
           {soundMuted ? "Sound Off" : "Sound On"}
         </button>
       )}
-
-      <div ref={cursor} className={`wk-cursor ${cursorOn ? "on" : ""} ${overSite && !active ? "active" : ""}`}><span className="view">VIEW</span></div>
 
     </div>
     </>

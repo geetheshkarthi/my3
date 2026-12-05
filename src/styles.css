@@ -639,15 +639,15 @@ body { overflow-x: clip; }
 }
 
 
-/* ---- trailing cursor: small ring on the page, a filled VIEW disc over a website ---- */
-.wk .wk-cursor { position: fixed; z-index: 1000; width: 30px; height: 30px; border-radius: 100%; top: 0; left: 0; border: 2px solid var(--wk-o); pointer-events: none;
+/* ---- trailing cursor: small ring across the site, filled VIEW disc over [data-cursor="view"] ---- */
+.wk-cursor { position: fixed; z-index: 1000; width: 30px; height: 30px; border-radius: 100%; top: 0; left: 0; border: 2px solid var(--primary); pointer-events: none;
   display: flex; justify-content: center; align-items: center; will-change: transform; background: transparent;
-  transition: opacity 0.3s ease-in-out, width 0.35s var(--wk-elastic), height 0.35s var(--wk-elastic), background-color 0.25s ease-in-out, border-color 0.25s ease-in-out; opacity: 0; }
-@media (pointer: fine) { .wk .wk-cursor.on { opacity: 1; } }
-.wk .wk-cursor .view { font: 700 16px/1 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.04em;
-  color: var(--primary-foreground); opacity: 0; transform: scale(0.6); transition: opacity 0.2s ease-in-out, transform 0.3s var(--wk-elastic); }
-.wk .wk-cursor.active { width: 110px; height: 110px; background-color: var(--wk-o); border-color: var(--wk-o); }
-.wk .wk-cursor.active .view { opacity: 1; transform: scale(1); transition-delay: 0.08s; }
+  transition: opacity 0.3s ease-in-out, width 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), height 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.25s ease-in-out, border-color 0.25s ease-in-out; opacity: 0; }
+@media (pointer: fine) { .wk-cursor.on { opacity: 1; } }
+.wk-cursor .view { font: 700 16px/1 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.04em;
+  color: var(--primary-foreground); opacity: 0; transform: scale(0.6); transition: opacity 0.2s ease-in-out, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.wk-cursor.active { width: 110px; height: 110px; background-color: var(--primary); border-color: var(--primary); }
+.wk-cursor.active .view { opacity: 1; transform: scale(1); transition-delay: 0.08s; }
 
 /* ---- opened project: visit link, title, video, then four fact boxes ---- */
 .wk .wk-detail { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
