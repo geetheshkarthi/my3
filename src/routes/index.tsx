@@ -5,7 +5,7 @@ import { CapabilityReel } from "@/components/site/CapabilityReel";
 import { WebsiteCard } from "@/components/site/WebsiteCard";
 import { HeroCanvas } from "@/components/site/HeroCanvas";
 import { approach, articles, capabilities, hero, img, industries, industryImages, pillars, process, stats, websites } from "@/content/site";
-import { BlurHeading, BoxButton, glassCard, orangeH, PillButton, tilts } from "@/components/site/ui";
+import { BlurHeading, BoxButton, glassCard, orangeH, PillButton, tilts, VideoBackdrop } from "@/components/site/ui";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -67,6 +67,11 @@ function Index() {
         ))}
       </section>
 
+      {/* Who we are -> Final CTA share the sticky values-bg video backdrop */}
+      <div className="relative overflow-x-clip">
+        <VideoBackdrop src="/about/values-bg.mp4" sticky />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-24 bg-gradient-to-b from-background to-transparent" />
+        <div className="relative z-10">
       {/* Who we are */}
       <section className="px-6 pt-20 md:pt-40 md:px-10">
         <h2 className={`${orangeH} text-[50px] md:text-[100px]`}>Who We Are…</h2>
@@ -174,6 +179,8 @@ function Index() {
         <h2 className="mx-auto max-w-[1100px] text-[36px] leading-tight md:text-[60px]">Your Next Big Move Starts Here. Let's create something that moves your business forward.</h2>
         <div className="mt-10 flex justify-center gap-4"><BoxButton to="/contact">Start a Conversation</BoxButton></div>
       </section>
+        </div>
+      </div>
 
       </div>
     </main>
