@@ -29,17 +29,20 @@ function Index() {
   const heroRef = useRef<HTMLElement>(null);
   const restRef = useRef<HTMLDivElement>(null);
   const afterHeroRef = useRef<HTMLDivElement>(null);
+  const openingRef = useRef<HTMLDivElement>(null);
 
-  // First half of the 300svh hero completes all cube->particle frames + "Let's Build Together";
-  // once particles are completely dispersed (p >= 0.5), the lower section slides up over top as before.
+  // First half of the 300svh hero plays backwards: scattered particles gather into the cube while
+  // "Not for the Ordinary" sits in the middle; once the cube is aligned "Let's Build Together" rises at the top.
+  // After that (p >= 0.5) the lower section slides up over the hero as before.
   useEffect(() => {
     const update = () => {
-      const heroEl = heroRef.current, rest = restRef.current, afterEl = afterHeroRef.current;
+      const heroEl = heroRef.current, rest = restRef.current, afterEl = afterHeroRef.current, openEl = openingRef.current;
       if (!heroEl || !rest) return;
       const p = Math.min(1, Math.max(0, -heroEl.getBoundingClientRect().top / Math.max(1, heroEl.offsetHeight - window.innerHeight)));
       rest.style.backgroundColor = `color-mix(in oklab, var(--background) ${Math.round(Math.min(1, Math.max(0, (p - 0.52) / 0.42)) * 100)}%, transparent)`;
+      if (openEl) openEl.style.opacity = String(1 - Math.min(1, Math.max(0, (p - 0.26) / 0.12)));
       if (afterEl) {
-        const enter = Math.min(1, Math.max(0, (p - 0.22) / 0.16));
+        const enter = Math.min(1, Math.max(0, (p - 0.36) / 0.12));
         const y = (1 - enter) * 28;
         const scale = 0.94 + enter * 0.06;
         afterEl.style.opacity = String(enter);
@@ -56,13 +59,13 @@ function Index() {
       {/* Hero */}
       <section ref={heroRef} className="theme-dark-scope relative h-[300svh]">
         <div className="sticky top-0 h-[100svh] min-h-[640px] overflow-hidden px-6 md:px-10">
-          <HeroCanvas sectionRef={heroRef} scrubEnd={0.5} />
+          <HeroCanvas sectionRef={heroRef} scrubEnd={0.5} reverse />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/50 via-black/10 to-transparent" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background to-transparent" />
           <div
             ref={afterHeroRef}
             style={{ opacity: 0, transform: "translate3d(0, 28px, 0) scale(0.94)" }}
-            className="pointer-events-none absolute inset-x-6 inset-y-0 z-10 flex flex-col items-center justify-center pb-[10svh] md:inset-x-10"
+            className="pointer-events-none absolute inset-x-6 top-0 z-10 flex h-[100svh] min-h-[640px] flex-col items-center justify-start pt-[21svh] md:inset-x-10 md:pt-[22svh]"
           >
             <p
               style={{ fontFamily: "'Playfair Display', serif" }}
@@ -71,14 +74,14 @@ function Index() {
               {hero.afterTitle}
             </p>
           </div>
-        </div>
-        <div className="pointer-events-none absolute inset-x-6 top-0 z-10 flex h-[100svh] min-h-[640px] flex-col items-center justify-start pt-[21svh] md:inset-x-10 md:pt-[22svh]">
-          <h1
-            style={{ animationDelay: "0.15s", fontFamily: "'Playfair Display', serif" }}
-            className="hero-rise text-center text-[8.8vw] font-medium italic leading-[0.95] tracking-[-0.02em] text-foreground md:text-[5.2vw]"
-          >
-            {hero.title}
-          </h1>
+          <div ref={openingRef} className="pointer-events-none absolute inset-x-6 top-0 z-10 flex h-[100svh] min-h-[640px] flex-col items-center justify-center pb-[10svh] md:inset-x-10">
+            <h1
+              style={{ animationDelay: "0.15s", fontFamily: "'Playfair Display', serif" }}
+              className="hero-rise text-center text-[8.8vw] font-medium italic leading-[0.95] tracking-[-0.02em] text-foreground md:text-[5.2vw]"
+            >
+              {hero.title}
+            </h1>
+          </div>
         </div>
       </section>
 
@@ -103,6 +106,11 @@ function Index() {
         <h2 className={`${orangeH} text-[50px] md:text-[100px]`}>Who We Are…</h2>
         <p className="max-w-[1360px] text-[24px] leading-tight md:text-[40px]">A global creative and digital growth agency building brands, experiences and impact.</p>
         <div className="mt-6"><PillButton to="/about">Discover My3 Digital</PillButton></div>
+      </section>
+
+      {/* Looping flower animation: its black melts into the backdrop */}
+      <section aria-hidden="true" className="home-flower flex justify-center px-6 pb-8 pt-16 md:pb-16 md:pt-28">
+        <img src="/home/flower.webp" alt="" width={500} height={500} loading="lazy" decoding="async" draggable={false} className="w-full max-w-[min(86vw,700px)] select-none" />
       </section>
 
       {/* Capabilities */}

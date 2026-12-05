@@ -3,8 +3,11 @@ import { useEffect, useRef } from "react";
 const TOTAL = 60;
 const src = (i: number) => `/hero-frames/frame_${String(i + 1).padStart(3, "0")}.webp`;
 
-/** Scroll-scrubbed crystal cube-to-particles frame player driven by the parent section's scroll progress. */
-export function HeroCanvas({ sectionRef, scrubEnd = 1 }: { sectionRef: React.RefObject<HTMLElement | null>; scrubEnd?: number }) {
+/**
+ * Scroll-scrubbed crystal cube <-> particles frame player driven by the parent section's scroll progress.
+ * `reverse`: starts as scattered particles and gathers into the cube as you scroll (frames played backwards).
+ */
+export function HeroCanvas({ sectionRef, scrubEnd = 1, reverse = false }: { sectionRef: React.RefObject<HTMLElement | null>; scrubEnd?: number; reverse?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -16,7 +19,7 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1 }: { sectionRef: React.Ref
       im.src = src(i);
       return im;
     });
-    let target = 0, current = 0, mx = 0, my = 0, tx = 0, ty = 0, raf = 0;
+    let target = reverse ? TOTAL - 1 : 0, current = target, mx = 0, my = 0, tx = 0, ty = 0, raf = 0;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -29,7 +32,7 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1 }: { sectionRef: React.Ref
       const r = el.getBoundingClientRect();
       const raw = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
       const p = Math.min(1, raw / Math.max(0.01, scrubEnd));
-      target = p * (TOTAL - 1);
+      target = (reverse ? 1 - p : p) * (TOTAL - 1);
     };
     const onMove = (e: MouseEvent) => {
       tx = e.clientX / window.innerWidth - 0.5;
@@ -81,7 +84,7 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1 }: { sectionRef: React.Ref
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousemove", onMove);
     };
-  }, [sectionRef, scrubEnd]);
+  }, [sectionRef, scrubEnd, reverse]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />;
 }
