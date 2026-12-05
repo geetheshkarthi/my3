@@ -210,8 +210,8 @@ export const webinars: Webinar[] = [
 ];
 
 export const hero = {
-  eyebrow: "Digital craft, elevated",
-  title: "Digital Excellence. Engineered for Growth.",
+  title: "Not for the Ordinary",
+  afterTitle: "Let's Build Together",
   text: "A premium digital agency creating exceptional websites, distinctive brands and intelligent growth strategies for ambitious businesses",
 };
 

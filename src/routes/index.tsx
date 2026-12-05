@@ -28,13 +28,25 @@ const portPos = ["mx-auto", "mx-auto md:mx-0 md:mr-auto", "mx-auto md:mx-0 md:ml
 function Index() {
   const heroRef = useRef<HTMLElement>(null);
   const restRef = useRef<HTMLDivElement>(null);
+  const afterHeroRef = useRef<HTMLDivElement>(null);
+
   // Content after the hero slides up over the video, translucent at first and fully opaque once the scrub completes.
   useEffect(() => {
     const update = () => {
-      const hero = heroRef.current, rest = restRef.current;
-      if (!hero || !rest) return;
-      const p = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / Math.max(1, hero.offsetHeight - window.innerHeight)));
+      const heroEl = heroRef.current, rest = restRef.current, afterEl = afterHeroRef.current;
+      if (!heroEl || !rest) return;
+      const p = Math.min(1, Math.max(0, -heroEl.getBoundingClientRect().top / Math.max(1, heroEl.offsetHeight - window.innerHeight)));
       rest.style.backgroundColor = `color-mix(in oklab, var(--background) ${Math.round(Math.min(1, Math.max(0, (p - 0.55) / 0.45)) * 100)}%, transparent)`;
+      if (afterEl) {
+        // Reveal inside the shattered crystal void (~p 0.34..0.52), then fade smoothly as Numbers rises (~p 0.78..0.95)
+        const enter = Math.min(1, Math.max(0, (p - 0.34) / 0.18));
+        const exit = Math.min(1, Math.max(0, (p - 0.78) / 0.17));
+        const op = enter * (1 - exit);
+        const y = (1 - enter) * 28 - exit * 24;
+        const scale = 0.94 + enter * 0.06;
+        afterEl.style.opacity = String(op);
+        afterEl.style.transform = `translate3d(0, ${y}px, 0) scale(${scale})`;
+      }
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -49,11 +61,21 @@ function Index() {
           <HeroCanvas sectionRef={heroRef} />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/50 via-black/10 to-transparent" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background to-transparent" />
-        </div>
-          <div className="absolute inset-x-6 top-0 z-10 flex h-[100svh] min-h-[640px] flex-col justify-end pb-10 md:inset-x-10">
-            <p style={{ animationDelay: "0.1s" }} className="hero-rise font-label text-xs uppercase tracking-widest text-primary md:text-sm">{hero.eyebrow}</p>
-            <h1 style={{ animationDelay: "0.25s" }} className="hero-rise mt-4 text-[9.4vw] font-normal leading-[0.95] tracking-[-0.04em] md:text-[5.5vw]"><span className="whitespace-nowrap">Digital Excellence.</span><br />Engineered for Growth.</h1>
+          <div
+            ref={afterHeroRef}
+            style={{ opacity: 0, transform: "translate3d(0, 28px, 0) scale(0.94)" }}
+            className="pointer-events-none absolute inset-x-6 inset-y-0 z-10 flex flex-col items-center justify-center pb-[12svh] md:inset-x-10"
+          >
+            <p className="text-center font-display text-[8.8vw] font-medium italic leading-[0.95] tracking-[-0.02em] text-foreground drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] md:text-[5.2vw]">
+              {hero.afterTitle}
+            </p>
           </div>
+        </div>
+        <div className="pointer-events-none absolute inset-x-6 top-0 z-10 flex h-[100svh] min-h-[640px] flex-col items-center justify-start pt-[21svh] md:inset-x-10 md:pt-[22svh]">
+          <h1 style={{ animationDelay: "0.15s" }} className="hero-rise text-center text-[8.8vw] font-medium italic leading-[0.95] tracking-[-0.02em] text-foreground md:text-[5.2vw]">
+            {hero.title}
+          </h1>
+        </div>
       </section>
 
       <div ref={restRef} className="relative z-20 -mt-[100svh] pt-1" style={{ backgroundColor: "transparent" }}>
@@ -67,9 +89,9 @@ function Index() {
         ))}
       </section>
 
-      {/* Who we are -> Final CTA share the sticky values-bg video backdrop */}
+      {/* Who we are -> Final CTA share the sticky drives-bg video backdrop */}
       <div className="relative overflow-x-clip">
-        <VideoBackdrop src="/about/values-bg.mp4" sticky />
+        <VideoBackdrop src="/about/drives-bg.mp4" sticky />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-24 bg-gradient-to-b from-background to-transparent" />
         <div className="relative z-10">
       {/* Who we are */}
