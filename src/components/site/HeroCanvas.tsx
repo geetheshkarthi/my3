@@ -4,7 +4,7 @@ const TOTAL = 60;
 const src = (i: number) => `/hero-frames/frame_${String(i + 1).padStart(3, "0")}.webp`;
 
 /** Scroll-scrubbed crystal cube-to-particles frame player driven by the parent section's scroll progress. */
-export function HeroCanvas({ sectionRef }: { sectionRef: React.RefObject<HTMLElement | null> }) {
+export function HeroCanvas({ sectionRef, scrubEnd = 1 }: { sectionRef: React.RefObject<HTMLElement | null>; scrubEnd?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -27,7 +27,8 @@ export function HeroCanvas({ sectionRef }: { sectionRef: React.RefObject<HTMLEle
       const el = sectionRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
+      const raw = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
+      const p = Math.min(1, raw / Math.max(0.01, scrubEnd));
       target = p * (TOTAL - 1);
     };
     const onMove = (e: MouseEvent) => {
@@ -80,7 +81,7 @@ export function HeroCanvas({ sectionRef }: { sectionRef: React.RefObject<HTMLEle
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousemove", onMove);
     };
-  }, [sectionRef]);
+  }, [sectionRef, scrubEnd]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />;
 }

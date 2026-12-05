@@ -30,15 +30,16 @@ function Index() {
   const restRef = useRef<HTMLDivElement>(null);
   const afterHeroRef = useRef<HTMLDivElement>(null);
 
-  // Reveal "Let's Build Together" in the shattered-shard void; Numbers begins rising only near the end of the burst (p >= 0.73).
+  // First half of the 300svh hero completes all cube->particle frames + "Let's Build Together";
+  // once particles are completely dispersed (p >= 0.5), the lower section slides up over top as before.
   useEffect(() => {
     const update = () => {
       const heroEl = heroRef.current, rest = restRef.current, afterEl = afterHeroRef.current;
       if (!heroEl || !rest) return;
       const p = Math.min(1, Math.max(0, -heroEl.getBoundingClientRect().top / Math.max(1, heroEl.offsetHeight - window.innerHeight)));
-      rest.style.backgroundColor = `color-mix(in oklab, var(--background) ${Math.round(Math.min(1, Math.max(0, (p - 0.73) / 0.25)) * 100)}%, transparent)`;
+      rest.style.backgroundColor = `color-mix(in oklab, var(--background) ${Math.round(Math.min(1, Math.max(0, (p - 0.52) / 0.42)) * 100)}%, transparent)`;
       if (afterEl) {
-        const enter = Math.min(1, Math.max(0, (p - 0.34) / 0.18));
+        const enter = Math.min(1, Math.max(0, (p - 0.22) / 0.16));
         const y = (1 - enter) * 28;
         const scale = 0.94 + enter * 0.06;
         afterEl.style.opacity = String(enter);
@@ -53,15 +54,15 @@ function Index() {
   return (
     <main>
       {/* Hero */}
-      <section ref={heroRef} className="theme-dark-scope relative h-[235svh]">
+      <section ref={heroRef} className="theme-dark-scope relative h-[300svh]">
         <div className="sticky top-0 h-[100svh] min-h-[640px] overflow-hidden px-6 md:px-10">
-          <HeroCanvas sectionRef={heroRef} />
+          <HeroCanvas sectionRef={heroRef} scrubEnd={0.5} />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/50 via-black/10 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-background to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background to-transparent" />
           <div
             ref={afterHeroRef}
             style={{ opacity: 0, transform: "translate3d(0, 28px, 0) scale(0.94)" }}
-            className="pointer-events-none absolute inset-x-6 inset-y-0 z-10 flex flex-col items-center justify-center pb-[12svh] md:inset-x-10"
+            className="pointer-events-none absolute inset-x-6 inset-y-0 z-10 flex flex-col items-center justify-center pb-[10svh] md:inset-x-10"
           >
             <p
               style={{ fontFamily: "'Playfair Display', serif" }}
@@ -81,9 +82,9 @@ function Index() {
         </div>
       </section>
 
-      <div ref={restRef} className="relative z-20 -mt-[36svh] pt-4" style={{ backgroundColor: "transparent" }}>
+      <div ref={restRef} className="relative z-20 -mt-[100svh] pt-1" style={{ backgroundColor: "transparent" }}>
       {/* Numbers */}
-      <section className="mx-6 grid gap-3 rounded-[28px] border border-foreground/15 bg-foreground/[0.04] p-3 backdrop-blur-md md:mx-10 md:grid-cols-5">
+      <section className="mx-6 mt-16 grid gap-3 rounded-[28px] border border-foreground/15 bg-foreground/[0.04] p-3 backdrop-blur-md md:mx-10 md:grid-cols-5">
         {stats.map(([l, v, s, span]) => (
           <div key={l} className={`rounded-2xl border border-foreground/15 bg-foreground/[0.06] p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] backdrop-blur-md ${span}`}>
             <p className="border-b border-border pb-3 text-sm">{l}</p>
