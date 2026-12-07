@@ -970,6 +970,6 @@ video.bg-video::-webkit-media-controls-overlay-play-button {
   pointer-events: none !important;
 }
 
-/* Home: looping flower on a full-width black band */
-.home-flower { background: #000; }  /* the whole band is black; the picture fades into it at its edges */
-.home-flower img { -webkit-mask-image: radial-gradient(closest-side, #000 93%, transparent 100%); mask-image: radial-gradient(closest-side, #000 93%, transparent 100%); }
+/* Home: looping flower. Its black background blends away on the dark site; on the light theme it sits on a black card instead. */
+.home-flower img { mix-blend-mode: screen; -webkit-mask-image: radial-gradient(closest-side, #000 93%, transparent 100%); mask-image: radial-gradient(closest-side, #000 93%, transparent 100%); }
+html[data-theme="light"] .home-flower img { mix-blend-mode: normal; border-radius: 28px; }
