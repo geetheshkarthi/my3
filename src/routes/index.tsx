@@ -112,12 +112,14 @@ function Index() {
       </section>
 
       {/* Looping flower animation: its black melts into the backdrop */}
-      <section aria-hidden="true" className="home-flower flex justify-center px-6 pb-8 pt-16 md:pb-16 md:pt-28">
-        <img src="/home/flower.webp" alt="" width={500} height={500} loading="lazy" decoding="async" draggable={false} className="w-full max-w-[min(86vw,700px)] select-none" />
+      <section aria-hidden="true" className="home-flower flex justify-center px-6 pt-4 pb-0 md:pt-6">
+        <div className="w-full max-w-[min(86vw,700px)] overflow-hidden" style={{ aspectRatio: "500 / 395" }}>
+          <img src="/home/flower.webp" alt="" width={500} height={500} loading="lazy" decoding="async" draggable={false} className="block w-full select-none" style={{ marginTop: "-11%" }} />
+        </div>
       </section>
 
       {/* Capabilities */}
-      <CapabilityReel />
+      <div className="-mt-10 md:-mt-16"><CapabilityReel /></div>
 
       {/* Work */}
       <section id="work" className="px-6 pt-[25vh] md:pt-[40vh] md:px-10">
