@@ -446,12 +446,6 @@ html[data-theme="light"] {
   animation: slice-vanish 0.4s cubic-bezier(0.7, 0, 0.84, 0) forwards;
 }
 
-/* Scoped obsidian/deep-blue chrome when Services motion showcase is mounted */
-body:has(.services-motion-page) {
-  background-color: #000;
-  color: #f1f5f9;
-}
-
 @media (max-width: 779px) {
   .cap-title { left: 24px; top: 96px; font-size: 13vw; }
   /* the card fills the screen from under the title down to the counter; the picture takes whatever the text leaves */
@@ -483,19 +477,6 @@ body:has(.services-motion-page) {
   @media (min-width: 900px) and (min-height: 580px) and (prefers-reduced-motion: no-preference) {
     @slot;
   }
-}
-
-body:has(.services-motion-page) footer {
-  --panel: #000;
-  --muted-foreground: #cbd5e1;
-  --primary: #93c5fd;
-  color: #f1f5f9;
-  background: #000;
-  padding-top: clamp(2.5rem, 6vw, 5rem);
-}
-
-body:has(.services-motion-page) footer .marquee {
-  display: none;
 }
 
 .services-motion-page {
