@@ -24,13 +24,31 @@ export function RiseText({ text, from = 0 }: { text: string; from?: number }) {
   );
 }
 
-/** Full-bleed looping background video with a dark scrim for text contrast. */
+/**
+ * Full-bleed looping background video with a dark scrim for text contrast.
+ * A small still (same name, .webp) shows at once; the video is fetched only after the page has
+ * loaded and the section is near the screen.
+ */
 export function VideoBackdrop({ src, sticky = false }: { src: string; sticky?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [wanted, setWanted] = useState(false);
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    let io: IntersectionObserver | undefined;
+    const watch = () => {
+      io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setWanted(true); io?.disconnect(); } }, { rootMargin: "60%" });
+      io.observe(v);
+    };
+    if (document.readyState === "complete") watch();
+    else window.addEventListener("load", watch, { once: true });
+    return () => { window.removeEventListener("load", watch); io?.disconnect(); };
+  }, []);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !wanted) return;
     v.muted = true;
     v.defaultMuted = true;
     v.playsInline = true;
@@ -54,14 +72,15 @@ export function VideoBackdrop({ src, sticky = false }: { src: string; sticky?: b
     };
     start();
     return () => cleanup?.();
-  }, [src]);
+  }, [src, wanted]);
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <div className={sticky ? "sticky top-0 h-[100svh] w-full overflow-hidden" : "relative h-full w-full overflow-hidden"}>
         <video
           ref={ref}
-          src={src}
+          src={wanted ? src : undefined}
+          poster={src.replace(/\.mp4$/, ".webp")}
           autoPlay
           loop
           muted
@@ -70,7 +89,7 @@ export function VideoBackdrop({ src, sticky = false }: { src: string; sticky?: b
           disablePictureInPicture
           disableRemotePlayback
           tabIndex={-1}
-          preload="auto"
+          preload="none"
           className="bg-video pointer-events-none h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-black/55" />
@@ -254,7 +273,7 @@ export function Footer() {
     <footer className="bg-panel pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-20">
       <div className="grid grid-cols-2 gap-x-6 gap-y-10 px-6 md:grid-cols-5 md:gap-10 md:px-10">
         <div className="col-span-2">
-          <img src="/logo.png" alt="My3 Digital" className="h-12 w-auto" />
+          <img src="/logo.png" alt="My3 Digital" loading="lazy" decoding="async" className="h-12 w-auto" />
           <p className="mt-4 font-display text-2xl tracking-[-0.02em]">Digital Excellence. Engineered for Growth.</p>
           <p className="mt-3 max-w-md text-sm text-muted-foreground">A multidisciplinary digital agency building exceptional websites, distinctive brands and intelligent growth solutions for ambitious businesses.</p>
           <SocialLinks className="mt-6" />

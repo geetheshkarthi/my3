@@ -16,11 +16,22 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1, gather }: { sectionRef: R
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    const frames: HTMLImageElement[] = Array.from({ length: TOTAL }, (_, i) => {
-      const im = new Image();
-      im.src = src(i);
-      return im;
-    });
+    // The frame seen first loads right away; the others follow once the page is ready,
+    // and until a frame arrives the nearest loaded one is drawn.
+    const frames: HTMLImageElement[] = Array.from({ length: TOTAL }, () => new Image());
+    const first = gather ? TOTAL - 1 : 0;
+    frames[first]!.src = src(first);
+    const loadRest = () => frames.forEach((im, i) => { if (i !== first) im.src = src(i); });
+    if (document.readyState === "complete") loadRest();
+    else window.addEventListener("load", loadRest, { once: true });
+    const ready = (im?: HTMLImageElement) => !!im?.complete && im.naturalWidth > 0;
+    const nearest = (n: number) => {
+      for (let d = 0; d < TOTAL; d++) {
+        if (ready(frames[n - d])) return frames[n - d];
+        if (ready(frames[n + d])) return frames[n + d];
+      }
+      return undefined;
+    };
     let target = gather ? TOTAL - 1 : 0, current = target, mx = 0, my = 0, tx = 0, ty = 0, raf = 0;
 
     const resize = () => {
@@ -50,8 +61,8 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1, gather }: { sectionRef: R
       current += (target - current) * 0.08;
       mx += (tx - mx) * 0.06;
       my += (ty - my) * 0.06;
-      const img = frames[Math.min(TOTAL - 1, Math.max(0, Math.round(current)))];
-      if (img?.complete && img.naturalWidth) {
+      const img = nearest(Math.min(TOTAL - 1, Math.max(0, Math.round(current))));
+      if (img) {
         const cw = canvas.width, ch = canvas.height;
         const s = cw > ch
           ? (ch / img.naturalHeight) * 1.08
@@ -88,6 +99,7 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1, gather }: { sectionRef: R
     raf = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("load", loadRest);
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousemove", onMove);

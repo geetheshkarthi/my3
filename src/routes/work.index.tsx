@@ -321,6 +321,7 @@ function Work() {
       <section ref={introSection} className="wk-intro overflow-hidden" data-cursor="hide">
         <video
           src="/work/intro-bg.mp4"
+          poster="/work/intro-bg.webp"
           autoPlay
           loop
           muted
@@ -344,15 +345,15 @@ function Work() {
           <video
             ref={bgVideo}
             src="/work/work-bg.mp4"
-            autoPlay
-            loop
+            poster="/work/work-bg.webp"
+              loop
             muted
             playsInline
             controls={false}
             disablePictureInPicture
             disableRemotePlayback
             tabIndex={-1}
-            preload="auto"
+            preload="none"
             className="bg-video pointer-events-none h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-black/60" />
