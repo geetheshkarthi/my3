@@ -1,51 +1,48 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { servicesIntro } from "@/content/site";
 import { colorStackDivisions } from "./colorStackData";
 
-/** First screen of the Services page: a poster with flashing photos lifts to show the giant service list. */
+/** Top of the Services page: a poster section with changing photos, then the giant service list. */
 export function ServiceIndex({ onPick }: { onPick: (i: number) => void }) {
   const { top, middle, bottom, photos, names, cta } = servicesIntro;
-  const [photo, setPhoto] = useState(-1); // -1 = plain black
-  const [leaving, setLeaving] = useState(false);
-  const [done, setDone] = useState(false);
+  const [photo, setPhoto] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDone(true);
-      return;
-    }
-    if (leaving) {
-      const t = setTimeout(() => setDone(true), 900);
-      return () => clearTimeout(t);
-    }
-    const t = setTimeout(() => {
-      // on a fresh page load the greeting preloader goes first
-      if (document.querySelector(".preloader.is-holding")) setPhoto((p) => (p === -1 ? -2 : -1));
-      else if (photo >= photos.length - 1) setLeaving(true);
-      else setPhoto(Math.max(0, photo + 1));
-    }, 280);
-    return () => clearTimeout(t);
-  }, [photo, leaving, photos.length]);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setPhoto((p) => (p + 1) % photos.length), 500);
+    return () => clearInterval(t);
+  }, [photos.length]);
+
+  // the names rise into place when the list scrolls into view
+  useEffect(() => {
+    const el = list.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <>
-      {!done && (
-        <div className={`nk-poster ${leaving ? "is-leaving" : "is-holding"}`} aria-hidden="true" data-lenis-prevent onClick={() => setLeaving(true)}>
+      <section className="svs-sheet svs-hero" style={{ zIndex: 1 }}>
+        <div className="svs-body nk-poster">
+          <h1 className="sr-only">One Partner. Every Possibility in Digital.</h1>
           {photos.map((src, i) => <img key={src} src={src} alt="" className={i === photo ? "on" : ""} />)}
-          <div className="nk-words">
+          <div className="nk-words" aria-hidden="true">
             <p className="nk-big">{top.map((l) => <span key={l}>{l}</span>)}</p>
             <p className="nk-small">{middle.map((l) => <span key={l}>{l}</span>)}</p>
             <p className="nk-big">{bottom.map((l) => <span key={l}>{l}</span>)}</p>
           </div>
         </div>
-      )}
+        <div className="svs-shade" />
+      </section>
 
-      <section className="svs-sheet svs-hero" style={{ zIndex: 1 }}>
-        <div className="svs-body">
-          <h1 className="sr-only">One Partner. Every Possibility in Digital.</h1>
+      <section className="svs-sheet svs-hero" style={{ zIndex: 2 }}>
+        <div className="svs-body nk-index">
           <div className="nk-glow" aria-hidden="true" />
-          <ul className="nk-list">
+          <ul ref={list} className={`nk-list ${seen ? "in" : ""}`}>
             {colorStackDivisions.map((d, i) => (
               <li key={d.slug} style={{ "--i": i } as CSSProperties}>
                 <button type="button" onClick={() => onPick(i)}>

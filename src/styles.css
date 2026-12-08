@@ -771,12 +771,14 @@ html.wk-intro-lock footer { display: none !important; }  /* and has no footer to
 }
 .svs-sheet:last-of-type { border-radius: 28px; }
 
-/* hero: poster over flashing photos, then a stack of giant service names */
+/* hero: a poster over changing photos, then a stack of giant service names */
 .svs-hero { border-radius: 0; box-shadow: none; background: #000; }
 .nk-red, .nk-list, .nk-poster { color: #f11313; font-family: ui-sans-serif, system-ui, sans-serif; text-transform: uppercase; }
-.svs-hero .svs-body { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 90px 12px 150px; }
+.svs-hero .svs-body { position: relative; min-height: 100vh; min-height: 100svh; }
+.nk-index { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 90px 12px 150px; }
 .nk-list { display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 3.2svh, 44px); }
-.nk-list li { opacity: 0; transform: translateY(calc(60px + var(--i) * 40px)); animation: nk-in 0.9s cubic-bezier(.16,1,.3,1) forwards; animation-delay: calc(var(--i) * 80ms + 100ms); }
+.nk-list li { opacity: 0; transform: translateY(calc(60px + var(--i) * 40px)); transition: opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i) * 80ms); }
+.nk-list.in li { opacity: 1; transform: none; }
 .nk-list button { display: flex; flex-direction: column; align-items: center; cursor: pointer; color: inherit; text-transform: inherit; }
 .nk-name { position: relative; font-size: clamp(34px, min(7vw, 11svh), 150px); font-weight: 800; line-height: 0.8; letter-spacing: -0.03em; }
 .nk-name sup { position: absolute; left: calc(100% + 6px); top: 0; font-size: max(10px, 0.29em); font-weight: 700; line-height: 0.9; letter-spacing: -0.02em; }
@@ -786,18 +788,14 @@ html.wk-intro-lock footer { display: none !important; }  /* and has no footer to
 .nk-glow { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; background: radial-gradient(60% 75% at 50% 108%, rgb(255 52 32 / 85%), rgb(241 19 19 / 28%) 45%, transparent 75%); }
 .nk-cta { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); white-space: nowrap; color: #fff; font-family: ui-sans-serif, system-ui, sans-serif; text-transform: uppercase; font-weight: 900; font-size: clamp(16px, 2.2vw, 30px); letter-spacing: -0.03em; }
 @media (max-width: 768px) { .nk-glow { background: radial-gradient(130% 70% at 50% 108%, rgb(255 52 32 / 90%), rgb(241 19 19 / 35%) 45%, transparent 75%); } }
-@keyframes nk-in { to { opacity: 1; transform: none; } }
-.nk-poster { position: fixed; inset: 0; z-index: 200000; overflow: hidden; background: #000; transition: transform .8s cubic-bezier(.76,0,.24,1); animation: preloader-failsafe 0s 12s forwards; }
-.nk-poster.is-leaving { transform: translateY(-100%); pointer-events: none; }
+.nk-poster { overflow: hidden; background: #000; }
 .nk-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: grayscale(1) contrast(1.3) brightness(.4); }
 .nk-poster img.on { opacity: 1; }
 .nk-words { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6svh; text-align: center; font-weight: 800; letter-spacing: -0.05em; line-height: 0.86; }
 .nk-big { font-size: clamp(34px, 7vw, 110px); }
 .nk-small { font-size: clamp(16px, 2vw, 30px); }
 .nk-words span { display: block; }
-html:has(.nk-poster.is-holding) { overflow: hidden; }
-body:has(.nk-poster.is-holding, .preloader.is-holding) .nk-list li { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .nk-poster { display: none; } html:has(.nk-poster) { overflow: auto; } .nk-list li { animation: none; opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .nk-list li { opacity: 1; transform: none; transition: none; } }
 
 .svs-cta {
   margin-top: 36px; display: inline-flex; align-items: center; gap: 14px;
