@@ -16,6 +16,7 @@ import { Route as ServicesRouteImport } from './routes/services'
 import { Route as InsightsIndexRouteImport } from './routes/insights.index'
 import { Route as InsightsSlugRouteImport } from './routes/insights.$slug'
 import { Route as PoliciesSlugRouteImport } from './routes/policies.$slug'
+import { Route as ServicesSlugRouteImport } from './routes/services_.$slug'
 import { Route as WebinarsIndexRouteImport } from './routes/webinars.index'
 import { Route as WebinarsSlugRouteImport } from './routes/webinars.$slug'
 import { Route as WorkIndexRouteImport } from './routes/work.index'
@@ -56,6 +57,11 @@ const PoliciesSlugRoute = PoliciesSlugRouteImport.update({
   path: '/policies/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesSlugRoute = ServicesSlugRouteImport.update({
+  id: '/services_/$slug',
+  path: '/services/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WebinarsIndexRoute = WebinarsIndexRouteImport.update({
   id: '/webinars/',
   path: '/webinars/',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/services': typeof ServicesRoute
   '/insights/$slug': typeof InsightsSlugRoute
   '/policies/$slug': typeof PoliciesSlugRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/webinars/$slug': typeof WebinarsSlugRoute
   '/work/$slug': typeof WorkSlugRoute
   '/insights/': typeof InsightsIndexRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/services': typeof ServicesRoute
   '/insights/$slug': typeof InsightsSlugRoute
   '/policies/$slug': typeof PoliciesSlugRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/webinars/$slug': typeof WebinarsSlugRoute
   '/work/$slug': typeof WorkSlugRoute
   '/insights': typeof InsightsIndexRoute
@@ -111,6 +119,7 @@ export interface FileRoutesById {
   '/services': typeof ServicesRoute
   '/insights/$slug': typeof InsightsSlugRoute
   '/policies/$slug': typeof PoliciesSlugRoute
+  '/services_/$slug': typeof ServicesSlugRoute
   '/webinars/$slug': typeof WebinarsSlugRoute
   '/work/$slug': typeof WorkSlugRoute
   '/insights/': typeof InsightsIndexRoute
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/insights/$slug'
     | '/policies/$slug'
+    | '/services/$slug'
     | '/webinars/$slug'
     | '/work/$slug'
     | '/insights/'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/insights/$slug'
     | '/policies/$slug'
+    | '/services/$slug'
     | '/webinars/$slug'
     | '/work/$slug'
     | '/insights'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/insights/$slug'
     | '/policies/$slug'
+    | '/services_/$slug'
     | '/webinars/$slug'
     | '/work/$slug'
     | '/insights/'
@@ -166,6 +178,7 @@ export interface RootRouteChildren {
   ServicesRoute: typeof ServicesRoute
   InsightsSlugRoute: typeof InsightsSlugRoute
   PoliciesSlugRoute: typeof PoliciesSlugRoute
+  ServicesSlugRoute: typeof ServicesSlugRoute
   WebinarsSlugRoute: typeof WebinarsSlugRoute
   WorkSlugRoute: typeof WorkSlugRoute
   InsightsIndexRoute: typeof InsightsIndexRoute
@@ -224,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PoliciesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services_/$slug': {
+      id: '/services_/$slug'
+      path: '/services/$slug'
+      fullPath: '/services/$slug'
+      preLoaderRoute: typeof ServicesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/webinars/': {
       id: '/webinars/'
       path: '/webinars'
@@ -262,6 +282,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesRoute: ServicesRoute,
   InsightsSlugRoute: InsightsSlugRoute,
   PoliciesSlugRoute: PoliciesSlugRoute,
+  ServicesSlugRoute: ServicesSlugRoute,
   WebinarsSlugRoute: WebinarsSlugRoute,
   WorkSlugRoute: WorkSlugRoute,
   InsightsIndexRoute: InsightsIndexRoute,

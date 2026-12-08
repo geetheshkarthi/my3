@@ -4,7 +4,7 @@ import { servicesIntro } from "@/content/site";
 import { colorStackDivisions } from "./colorStackData";
 
 /** Top of the Services page: a poster section with changing photos, then the giant service list. */
-export function ServiceIndex({ onPick }: { onPick: (i: number) => void }) {
+export function ServiceIndex() {
   const { top, middle, bottom, photos, names, cta } = servicesIntro;
   const [photo, setPhoto] = useState(0);
   const [seen, setSeen] = useState(false);
@@ -45,10 +45,10 @@ export function ServiceIndex({ onPick }: { onPick: (i: number) => void }) {
           <ul ref={list} className={`nk-list ${seen ? "in" : ""}`}>
             {colorStackDivisions.map((d, i) => (
               <li key={d.slug} style={{ "--i": i } as CSSProperties}>
-                <button type="button" onClick={() => onPick(i)}>
+                <Link to="/services/$slug" params={{ slug: d.slug }}>
                   <span className="nk-name">{names[i]}<sup>{d.items.length}</sup></span>
                   <span className="nk-note">{d.eyebrow}</span>
-                </button>
+                </Link>
               </li>
             ))}
           </ul>

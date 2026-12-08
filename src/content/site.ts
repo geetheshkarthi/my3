@@ -19,6 +19,17 @@ export const servicesIntro = {
   cta: "Start your project",
 };
 
+// Photos for each service's own page (/services/<slug>): the cover, then one per page that follows.
+const m = (f: string) => `/services-media/${f}.jpg`;
+const a = (f: string) => `/insights/${f}.jpg`;
+export const serviceStories: Record<string, { cover: string; photos: string[] }> = {
+  "website-development": { cover: m("stitch-web-dev"), photos: [m("svc-copywriting"), a("premium-websites-that-convert"), m("svc-ecommerce"), m("svc-custom-dev"), m("svc-interactive-3d"), m("svc-uiux"), m("svc-ux-flows"), a("when-to-redesign-your-website"), "/industries/i6.jpg"] },
+  "branding-creative": { cover: "/industries/i1.jpg", photos: [m("svc-branding"), m("svc-strategy"), m("svc-logo-design"), a("why-your-business-needs-more-than-a-logo"), m("stitch-branding"), "/industries/i2.jpg", m("stitch-sector-5"), m("stitch-sector-1"), m("svc-copywriting")] },
+  "performance-marketing": { cover: m("stitch-performance"), photos: [m("svc-performance-ads"), a("seo-strategy-for-businesses-2026"), m("svc-social-ads"), a("personal-branding-for-business-owners"), m("svc-gtm-whiteboard"), m("svc-checkout-cro"), "/industries/i8.jpg", a("meta-vs-google-ads-masterclass")] },
+  "digital-marketing": { cover: m("svc-personal-branding"), photos: [m("svc-strategy"), a("seo-strategy-for-businesses-2026"), a("meta-vs-google-ads-masterclass"), a("personal-branding-for-business-owners"), "/industries/i4.jpg", a("why-digital-marketing-needs-a-strategy"), m("svc-copywriting"), m("svc-ai-automation")] },
+  "technology-automation": { cover: a("automation-for-growing-businesses"), photos: [m("svc-consulting"), m("svc-crm-workflow"), a("ai-chatbots-whatsapp-automation-businesses"), a("3d-interactive-websites-future-of-web-design"), m("stitch-tech-automation"), m("svc-strategy"), m("svc-gtm-whiteboard"), m("stitch-card-5")] },
+};
+
 export const contact = {
   email: "info@my3digital.com",
   phone: "+91 77801 96804",
