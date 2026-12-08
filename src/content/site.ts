@@ -11,6 +11,7 @@ export const preloaderWords = ["Hello", "Guten tag", "bonjour", "Ciao", "Olà", 
 
 // Services page: the preloader's words and photos, and the short names in the giant list.
 export const servicesIntro = {
+  closing: "Have a Vision? Let's Build the Right Strategy Around It.",
   top: ["One Partner.", "Every Possibility"],
   middle: ["Powered by", "My3 Digital"],
   bottom: ["All Things", "Digital."],
