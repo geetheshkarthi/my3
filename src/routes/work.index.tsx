@@ -207,20 +207,37 @@ function Work() {
     let finishing = false;
     const hold = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); };
     const opts = { capture: true, passive: false } as const;
+    type Lenis = { stop: () => void; start: () => void };
+    const lenis = () => (window as Window & { __my3Lenis?: Lenis }).__my3Lenis;
     let touchTimer = 0;
-    let wheelTimer = 0;
+    let quietTimer = 0;
+    let capTimer = 0;
+
+    // The scroll that finished the ribbon keeps coming (trackpad / wheel momentum). Swallow it until it has
+    // been quiet for a moment, otherwise the projects open part-way down.
+    const release = () => {
+      clearTimeout(quietTimer);
+      clearTimeout(capTimer);
+      window.removeEventListener("wheel", onWheel, opts);
+      window.scrollTo(0, 0);
+      lenis()?.start();
+    };
+    const onWheel = (ev: Event) => {
+      hold(ev);
+      clearTimeout(quietTimer);
+      quietTimer = window.setTimeout(release, 250);
+    };
 
     const on = (e: MessageEvent) => {
       if (finishing || e.origin !== window.location.origin || (e.data as { type?: string } | null)?.type !== "my3-ribbon-done") return;
       finishing = true;
       window.scrollTo(0, 0);
-      window.addEventListener("wheel", hold, opts);
+      lenis()?.stop(); // desktop smooth scrolling listens to the wheel itself, so it has to be paused too
+      window.addEventListener("wheel", onWheel, opts);
       window.addEventListener("touchmove", hold, opts);
       touchTimer = window.setTimeout(() => window.removeEventListener("touchmove", hold, opts), 700);
-      wheelTimer = window.setTimeout(() => {
-        window.removeEventListener("wheel", hold, opts);
-        window.scrollTo(0, 0);
-      }, 1200);
+      quietTimer = window.setTimeout(release, 900);
+      capTimer = window.setTimeout(release, 3000);
 
       setRevealing(true);
       const el = introSection.current;
@@ -245,9 +262,11 @@ function Work() {
     return () => {
       window.removeEventListener("message", on);
       window.removeEventListener("touchmove", hold, opts);
-      window.removeEventListener("wheel", hold, opts);
+      window.removeEventListener("wheel", onWheel, opts);
       clearTimeout(touchTimer);
-      clearTimeout(wheelTimer);
+      clearTimeout(quietTimer);
+      clearTimeout(capTimer);
+      lenis()?.start();
       handoffTween?.kill();
     };
   }, []);

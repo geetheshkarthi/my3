@@ -3033,10 +3033,6 @@
       poseRibbon(c, head) {
         const pos = c.geo.attributes.position;
         const centre = head - c.i * this.STEP;
-        // intro: the pictures stay nearly flat (a flat panel at the card's centre, with only a hint of the
-        // ribbon's curve), so they don't look folded or warped
-        const bend = INTRO ? 0.22 : 1;
-        this.at(centre, this.cp ||= new THREE.Vector3(), this.ct ||= new THREE.Vector3(), this.cu ||= new THREE.Vector3());
         for (let iy = 0; iy <= this.NY; iy++) {
           for (let ix = 0; ix <= this.NX; ix++) {
             const k = iy * (this.NX + 1) + ix;
@@ -3044,11 +3040,6 @@
             const lv = 0.5 - iy / this.NY;
             this.at(centre + lu * this.CARD_W, this.op, this.ot, this.ou);
             this.vp.copy(this.op).addScaledVector(this.ou, lv * this.CARD_H);
-            if (bend < 1) {
-              this.fp ||= new THREE.Vector3();
-              this.fp.copy(this.cp).addScaledVector(this.ct, lu * this.CARD_W).addScaledVector(this.cu, lv * this.CARD_H);
-              this.vp.lerpVectors(this.fp, this.vp, bend);
-            }
             pos.setXYZ(k, this.vp.x, this.vp.y, this.vp.z);
           }
         }
