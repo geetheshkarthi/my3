@@ -1,0 +1,41 @@
+import { useEffect, useState } from "react";
+import { preloaderWords } from "../../content/site";
+
+/**
+ * Opening curtain: greetings flip past, then the panel lifts away with a curved edge.
+ * Plays once per full page load (not when moving between pages inside the site).
+ * It is in the server HTML, so the page never flashes before it.
+ */
+export function Preloader() {
+  const [index, setIndex] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  const [done, setDone] = useState(false);
+  const last = preloaderWords.length - 1;
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDone(true);
+      return;
+    }
+    const wait = index === 0 ? 700 : index === last ? 650 : 170;
+    const timer = setTimeout(() => (index === last ? setLeaving(true) : setIndex(index + 1)), wait);
+    return () => clearTimeout(timer);
+  }, [index, last]);
+
+  // Remove it after the lift; a timer also covers a background tab that never fires transitionend.
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => setDone(true), 1000);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+
+  if (done) return null;
+  return (
+    <div className={`preloader ${leaving ? "is-leaving" : "is-holding"}`} aria-hidden="true" data-lenis-prevent>
+      <p className="preloader-word">
+        <span className="preloader-dot" />
+        {preloaderWords[index]}
+      </p>
+    </div>
+  );
+}

@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FloatingContactActions, Footer, Header, ScrollFX, SiteCursor } from "../components/site/ui";
 import { SmoothScroll } from "../components/site/SmoothScroll";
+import { Preloader } from "../components/site/Preloader";
 
 function NotFoundComponent() {
   return (
@@ -139,6 +140,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="min-h-screen overflow-x-clip bg-background text-foreground">
+        <Preloader />
         <Header />
         <ScrollFX />
         <SmoothScroll />
