@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { VideoBackdrop } from "@/components/site/ui";
 import { servicesIntro } from "@/content/site";
 import { colorStackDivisions } from "./colorStackData";
 
@@ -40,6 +41,7 @@ export function ServiceIndex() {
       </section>
 
       <section className="svs-sheet svs-hero" style={{ zIndex: 2 }}>
+        <VideoBackdrop src="/about/drives-bg.mp4" />
         <div className="svs-body nk-index">
           <div className="nk-glow" aria-hidden="true" />
           <ul ref={list} className={`nk-list ${seen ? "in" : ""}`}>

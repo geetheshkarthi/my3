@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { VideoBackdrop } from "@/components/site/ui";
 import { divisions, serviceStories, servicesIntro, type Division } from "@/content/site";
 
 /** The four page designs that the sub-services take turns using. */
@@ -33,6 +34,7 @@ export function ServiceStory({ service }: { service: Division }) {
     const update = () => {
       raf = 0;
       const view = row.parentElement!;
+      if (!view) return; // already removed from the page
       const run = sec.offsetHeight - view.offsetHeight;
       const x = Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / Math.max(1, run))) * (row.scrollWidth - view.clientWidth);
       row.style.transform = `translate3d(${-x}px,0,0)`;
@@ -64,6 +66,7 @@ export function ServiceStory({ service }: { service: Division }) {
   return (
     <main ref={root} data-blur-managed="true" className="ed" style={{ height: `calc(${total - 1} * max(100vw, 100svh) + 100svh)` }}>
       <div className="ed-view">
+        <VideoBackdrop src="/about/drives-bg.mp4" />
         <div ref={track} className="ed-track">
           <section className="ed-page ed-cover seen">
             <Img src={cover} className="ed-a" eager />
