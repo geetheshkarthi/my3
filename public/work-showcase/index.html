@@ -1347,7 +1347,7 @@
     const isMobileViewport = () => window.innerWidth <= 768;
     let H = Math.max(500, window.innerHeight * 1.0);
     let aboutDist = H * 1.6;
-    let ribbonDist = H * (isMobileViewport() ? 4.6 : 3.6);   // phones: a longer scroll, so one flick does not run the whole ribbon
+    let ribbonDist = H * (isMobileViewport() ? 6 : 3.6);   // phones: a longer scroll, so one flick does not run the whole ribbon
     let S0 = 0;
     let S1 = H;
     let S2 = H + aboutDist;
@@ -1365,17 +1365,12 @@
     window.scrollState = scrollState;
     // intro: you scroll the ribbon from its opening frame (never back before it) to the hand-over point
     const minY = () => (INTRO ? S3 + ribbonDist * ribStartP : S3);
-    // intro: GSAP quickTo keeps finger tracking 1:1 silky smooth without restarting an ease curve every frame;
-    // wheel / release fling uses a smooth GSAP inertia tween toward targetScrollY.
-    const introQuickY = gsap.quickTo(scrollState, 'currentScrollY', { duration: 0.28, ease: 'power2.out' });
+    // intro: while dragging, a short tween follows the finger; wheel / release fling uses a longer inertia tween.
+    // (Each call replaces the previous tween. A reused quickTo tween cannot be used here: once overwritten it is dead,
+    // and the ribbon then stays frozen under the finger.)
     function glideTo(duration, immediateDrag = false) {
       if (!INTRO) return;
-      if (immediateDrag) {
-        gsap.killTweensOf(scrollState, 'currentScrollY');
-        introQuickY(scrollState.targetScrollY);
-        return;
-      }
-      gsap.to(scrollState, { currentScrollY: scrollState.targetScrollY, duration, ease: 'power3.out', overwrite: true });
+      gsap.to(scrollState, { currentScrollY: scrollState.targetScrollY, duration, ease: immediateDrag ? 'power2.out' : 'power3.out', overwrite: true });
     }
 
     function updateMaxScroll() {
@@ -1386,7 +1381,7 @@
 
       H = Math.max(500, window.innerHeight * 1.0);
       aboutDist = H * 1.6;
-      ribbonDist = H * (isMobileViewport() ? 4.6 : 3.6);
+      ribbonDist = H * (isMobileViewport() ? 6 : 3.6);
       S0 = 0;
       S1 = H;
       S2 = H + aboutDist;
@@ -1581,7 +1576,7 @@
       touchVel = 0.72 * (dy / dtT) + 0.28 * touchVel; // px per ms, smoothed
       lastTouchT = nowT;
 
-      const touchGain = isMobileViewport() ? 1.15 : 1.0;
+      const touchGain = 1.0;   // the ribbon moves exactly as far as the finger
       if (dy > 0) {
         scrollState.targetScrollY = Math.min(S4, scrollState.targetScrollY + dy * touchGain);
         glideTo(0.28, true);
@@ -1594,18 +1589,23 @@
       }
     }, { passive: true });
 
-    window.addEventListener('touchend', () => {
+    const endTouch = () => {
+      if (!isTouching) return;
       isTouching = false;
       // Momentum: smooth GSAP inertia after finger lifts
       if (performance.now() - lastTouchT < 140 && Math.abs(touchVel) > 0.04) {
-        const fling = touchVel * (isMobileViewport() ? 380 : 280);
+        // capped, so a quick flick glides on a little instead of skipping the rest of the ribbon
+        const maxFling = H * 0.22;
+        const fling = Math.max(-maxFling, Math.min(maxFling, touchVel * (isMobileViewport() ? 220 : 280)));
         scrollState.targetScrollY = Math.max(minY(), Math.min(S4, scrollState.targetScrollY + fling));
         glideTo(0.95);
       } else {
         glideTo(0.45);
       }
       touchVel = 0;
-    });
+    };
+    window.addEventListener('touchend', endTouch);
+    window.addEventListener('touchcancel', endTouch);   // e.g. a notification or system gesture takes over
 
     function scrollToGallery(duration = 0.8) {
       gsap.to(scrollState, {

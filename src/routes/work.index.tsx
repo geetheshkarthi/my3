@@ -178,6 +178,17 @@ function Work() {
     };
   }, [intro]);
 
+  // the background sound stops when the phone is locked or another app / tab is opened, and resumes on return
+  useEffect(() => {
+    const onVisibility = () => {
+      const ctx = audioCtxRef.current;
+      if (!ctx) return;
+      (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {});
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
   // while the ribbon plays, the page behind it must not scroll: on a phone the browser would take every swipe
   // for scrolling that page (and cancel it for the ribbon), and the footer would slide into view
   useEffect(() => {
@@ -391,6 +402,7 @@ function Work() {
             </div>
           )}
         </div>
+        <div className="wk-topfade" aria-hidden="true" />
       </div>
 
       {!intro && !active && (
