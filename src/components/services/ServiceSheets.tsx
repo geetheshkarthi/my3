@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import { servicesIntro } from "@/content/site";
 import { colorStackDivisions } from "./colorStackData";
+import { ServiceIndex } from "./ServiceIndex";
 
 /** Short labels for the floating pill nav at the bottom of the screen. */
-const PILL = ["Websites", "Branding", "Performance", "Marketing", "Technology"];
+const PILL = servicesIntro.names;
 
 /**
  * Services as a pile of full-screen sheets: each one pins to the top while the next
@@ -79,17 +81,7 @@ export function ServiceSheets() {
 
   return (
     <div ref={root} className="svs">
-      {/* hero: huge words with a picture tucked between them */}
-      <section className="svs-sheet svs-hero" style={{ zIndex: 1 }}>
-        <div className="svs-body">
-          <h1 className="svs-hero-title" aria-label="One Partner. Every Possibility in Digital.">
-            {["One Partner.", "Every"].map((w, i) => <span key={w} className="svs-line" style={{ "--i": i } as CSSProperties}><span>{w}</span></span>)}
-            <span className="svs-line svs-chip" style={{ "--i": 2 } as CSSProperties}><span><img src="/services-media/stitch-card-3.jpg" alt="" /></span></span>
-            {["Possibility", "in Digital."].map((w, i) => <span key={w} className="svs-line" style={{ "--i": i + 3 } as CSSProperties}><span>{w}</span></span>)}
-          </h1>
-        </div>
-        <div className="svs-shade" />
-      </section>
+      <ServiceIndex onPick={jump} />
 
       {/* one sheet per division */}
       <div id="divisions" />
