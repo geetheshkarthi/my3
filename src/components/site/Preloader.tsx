@@ -17,7 +17,7 @@ export function Preloader() {
       setDone(true);
       return;
     }
-    const wait = index === 0 ? 700 : index === last ? 650 : 170;
+    const wait = index === 0 ? 1000 : index === last ? 300 : 150;
     const timer = setTimeout(() => (index === last ? setLeaving(true) : setIndex(index + 1)), wait);
     return () => clearTimeout(timer);
   }, [index, last]);
@@ -32,10 +32,11 @@ export function Preloader() {
   if (done) return null;
   return (
     <div className={`preloader ${leaving ? "is-leaving" : "is-holding"}`} aria-hidden="true" data-lenis-prevent>
-      <p className="preloader-word">
-        <span className="preloader-dot" />
-        {preloaderWords[index]}
-      </p>
+      <p className="preloader-word">{preloaderWords[index]}</p>
+      {/* Curved lower edge; squashing it as the panel rises flattens the curve. */}
+      <svg className="preloader-curve" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M0 0H100Q50 200 0 0Z" />
+      </svg>
     </div>
   );
 }

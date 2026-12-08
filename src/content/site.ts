@@ -7,7 +7,7 @@ export const IMG = "https://framerusercontent.com/images/";
 export const img = (f: string, w = 1200) => (f.startsWith("/") ? f : `${IMG}${f}?width=${w}`);
 
 // Greetings the opening preloader flips through; the last one stays as the curtain lifts.
-export const preloaderWords = ["Hello", "నమస్తే", "नमस्ते", "வணக்கம்", "ನಮಸ್ಕಾರ", "Bonjour", "Hola", "My3 Digital"];
+export const preloaderWords = ["Hello", "bonjour", "Ciao", "Olà", "やあ", "Hallå", "Guten tag", "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ"];
 
 export const contact = {
   email: "info@my3digital.com",
