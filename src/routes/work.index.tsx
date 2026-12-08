@@ -40,6 +40,8 @@ function Work() {
   }, [showVideo]);
   const [current, setCurrent] = useState<number | null>(null);
   const [intro, setIntro] = useState(true);
+  // true while the ribbon fades out: the projects must already be behind it, or the footer shows through
+  const [revealing, setRevealing] = useState(false);
   const bgVideo = useRef<HTMLVideoElement>(null);
   const introFrame = useRef<HTMLIFrameElement>(null);
   const introSection = useRef<HTMLElement>(null);
@@ -220,6 +222,7 @@ function Work() {
         window.scrollTo(0, 0);
       }, 1200);
 
+      setRevealing(true);
       const el = introSection.current;
       if (el) {
         el.style.pointerEvents = "none";
@@ -249,12 +252,12 @@ function Work() {
     };
   }, []);
 
-  // start the entrance animations (once the ribbon is done)
+  // start the entrance animations (as the ribbon fades away)
   useEffect(() => {
-    if (intro) return;
+    if (intro && !revealing) return;
     const t = requestAnimationFrame(() => setLoaded(true));
     return () => cancelAnimationFrame(t);
-  }, [intro]);
+  }, [intro, revealing]);
 
   // scroll progress: page (title) and each panel (start: top at screen bottom, end: bottom at 25% of the screen)
   useEffect(() => {
@@ -316,7 +319,7 @@ function Work() {
         <p className="wk-intro-hint" aria-hidden="true">Scroll<span /></p>
       </section>
     )}
-    <div ref={root} className={`wk ${loaded ? "loaded" : ""} ${active ? "active" : ""}`} hidden={intro}>
+    <div ref={root} className={`wk ${loaded ? "loaded" : ""} ${active ? "active" : ""}`} hidden={intro && !revealing}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
         <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
           <video
