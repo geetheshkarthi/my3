@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { img, webinars } from "@/content/site";
-import { glassCard, orangeH, PageHero, StackCards } from "@/components/site/ui";
+import { glassCard, orangeH, PageHero, StackCards, VideoBackdrop } from "@/components/site/ui";
 
 export const Route = createFileRoute("/webinars/")({
   head: () => ({ meta: [
@@ -17,10 +17,10 @@ export const priceLabel = (p: number) => (p === 0 ? "Free" : `₹${p.toLocaleStr
 
 function Webinars() {
   return (
-    <main>
-      <PageHero eyebrow="My3 Webinars" title="Learn From the Team Behind the Work.">
-        <p>Live, practical sessions on web development, digital marketing, branding and technology — designed to help businesses make better digital decisions.</p>
-      </PageHero>
+    <main className="theme-dark-scope relative overflow-x-clip text-foreground">
+      <VideoBackdrop src="/about/drives-bg.mp4" sticky />
+      <div className="relative z-10">
+      <PageHero eyebrow="My3 Webinars" title="Learn From the Team Behind the Work." />
       <section className="px-6 md:px-10">
         <h2 className={`${orangeH} mb-12 text-[50px] md:text-[110px]`}>Upcoming Webinars</h2>
         <div className="grid gap-4 md:grid-cols-3">
@@ -41,6 +41,7 @@ function Webinars() {
         <p className="font-display text-[32px] tracking-[-0.04em] text-primary md:text-[66px]">Why attend</p>
         <div className="mt-16"><StackCards items={[{ title: "Practical, not theoretical", text: "Real examples from projects across industries." }, { title: "Live Q&A", text: "Ask the team questions about your own business." }, { title: "Session resources", text: "Slides and checklists shared after every webinar." }]} /></div>
       </section>
+      </div>
     </main>
   );
 }

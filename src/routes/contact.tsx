@@ -60,13 +60,11 @@ function Contact() {
         )}
       </section>
 
-      <section className="relative z-10 grid gap-4 px-6 pb-20 sm:grid-cols-2 md:px-10 md:pb-40 lg:grid-cols-5">
+      <section className="relative z-10 grid gap-4 px-6 pb-20 sm:grid-cols-2 md:px-10 md:pb-40 lg:grid-cols-3">
         {[
           { t: "Email", v: contact.email, h: `mailto:${contact.email}`, external: false },
           { t: "Phone", v: contact.phone, h: contact.phoneHref, external: false },
-          { t: "WhatsApp", v: "Message Us", h: contact.whatsappHref, external: true },
           { t: "Hyderabad", v: contact.hyderabad, h: "", external: false },
-          { t: "Bangalore", v: contact.bangalore, h: "", external: false },
         ].map(({ t, v, h, external }) => (
           <div key={t} className={`flex min-h-[120px] md:min-h-[200px] flex-col justify-between p-6 ${glassCard}`}>
             <p className="font-label text-xs uppercase text-primary">{t}</p>
@@ -96,7 +94,6 @@ function Contact() {
 
       <section className="relative z-10 px-6 pb-20 md:pb-40 text-center md:px-10">
         <h2 className="mx-auto max-w-[1100px] text-[36px] leading-tight text-white md:text-[60px]">Let's Create Something Worth Remembering.</h2>
-        <p className="mt-4 text-white/85">The right digital partner can make all the difference. Let's start with a conversation.</p>
       </section>
     </main>
   );
