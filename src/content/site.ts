@@ -9,14 +9,13 @@ export const img = (f: string, w = 1200) => (f.startsWith("/") ? f : `${IMG}${f}
 // Greetings the opening preloader flips through; the last one stays as the curtain lifts.
 export const preloaderWords = ["Hello", "Guten tag", "bonjour", "Ciao", "Olà", "やあ", "Hallå", "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ"];
 
-// Opening of the Services page: a poster with flashing photos, then the giant service list.
+// Services page: the preloader's words and photos, and the short names in the giant list.
 export const servicesIntro = {
   top: ["One Partner.", "Every Possibility"],
   middle: ["Powered by", "My3 Digital"],
   bottom: ["All Things", "Digital."],
   photos: ["svc-uiux", "svc-branding", "svc-performance-ads", "svc-social-media", "svc-ai-automation", "svc-interactive-3d", "svc-logo-design", "svc-strategy"].map((f) => `/services-media/${f}.jpg`),
   names: ["Websites", "Branding", "Performance", "Marketing", "Technology"],
-  cta: "Start your project",
 };
 
 // Photos for each service's own page (/services/<slug>): the cover, then one per page that follows.

@@ -1,3 +1,4 @@
+import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { preloaderWords } from "../../content/site";
 
@@ -5,11 +6,13 @@ import { preloaderWords } from "../../content/site";
  * Opening curtain: greetings flip past, then the panel lifts away with a curved edge.
  * Plays once per full page load (not when moving between pages inside the site).
  * It is in the server HTML, so the page never flashes before it.
+ * The Services page has its own preloader (changing photos), so this one stays out of its way.
  */
 export function Preloader() {
   const [index, setIndex] = useState(0);
   const [leaving, setLeaving] = useState(false);
-  const [done, setDone] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [done, setDone] = useState(() => pathname.replace(/\/$/, "") === "/services");
   const last = preloaderWords.length - 1;
 
   useEffect(() => {

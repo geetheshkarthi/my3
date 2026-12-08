@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { VideoBackdrop } from "@/components/site/ui";
+import { intro } from "./ServiceIndex";
 import { divisions, serviceStories, servicesIntro, type Division } from "@/content/site";
 
 /** The four page designs that the sub-services take turns using. */
@@ -24,6 +25,8 @@ export function ServiceStory({ service }: { service: Division }) {
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
+
+  useEffect(() => { intro.skip = true; }, []);
 
   useEffect(() => {
     const sec = root.current, row = track.current;
@@ -82,11 +85,10 @@ export function ServiceStory({ service }: { service: Division }) {
           <section className="ed-page ed-about">
             <i className="ed-rect ed-s1" />
             <div className="ed-b">
-              <h2 className="ed-wide">{service.eyebrow}</h2>
-              <p>{service.intro[0]}</p>
-              <p className="ed-extra">{service.intro[1]}</p>
+              <h3>{service.eyebrow}</h3>
+              <h2 className="ed-wide">{service.heading}</h2>
+              {service.intro.map((t) => <p key={t}>{t}</p>)}
             </div>
-            <Img src={photo(0)} className="ed-a" />
             <p className="ed-serif ed-up" aria-hidden="true">{name}</p>
             <Img src={cover} className="ed-c" />
           </section>
@@ -106,11 +108,11 @@ export function ServiceStory({ service }: { service: Division }) {
                 </div>
                 {layout === "muse" && (
                   <>
-                    <p className="ed-side">{service.intro[2] ?? service.heading}</p>
+                    <p className="ed-side">{service.heading}</p>
                     <Link to="/contact" className="ed-ring" aria-label={service.cta}>
                       <svg viewBox="0 0 200 200" aria-hidden="true">
                         <path id={`ring-${i}`} d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0" fill="none" />
-                        <text><textPath href={`#ring-${i}`} textLength="486">LET'S TALK ABOUT IT ★ START YOUR PROJECT ★ </textPath></text>
+                        <text><textPath href={`#ring-${i}`} textLength="486">LET'S TALK ABOUT IT ★ LET'S TALK ABOUT IT ★ </textPath></text>
                       </svg>
                       <span>✚</span>
                     </Link>
@@ -125,7 +127,7 @@ export function ServiceStory({ service }: { service: Division }) {
               <button type="button" className="ed-rewind" onClick={() => go(0)}>Rewind</button>
               <h2 className="ed-wide">{service.cta}</h2>
               <p>{service.heading}</p>
-              {service.extra && <p className="ed-extra">{service.extra}</p>}
+              {service.extra && <p className="ed-extra"><strong>Technology &amp; Platforms</strong><br />{service.extra}</p>}
               <div className="ed-actions">
                 <Link to="/contact" className="ed-send">Send enquiry</Link>
                 <Link to="/services/$slug" params={{ slug: next.slug }} className="ed-more">Next: {next.short}</Link>

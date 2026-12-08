@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ServiceSheets } from "@/components/services/ServiceSheets";
+import { ServiceIndex } from "@/components/services/ServiceIndex";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -35,7 +35,7 @@ function ServicesPage() {
       data-blur-managed="true"
       className="services-motion-page relative min-h-screen overflow-x-clip bg-black font-sans text-slate-100 selection:bg-[#D2FF1F] selection:text-black"
     >
-      <ServiceSheets />
+      <ServiceIndex />
     </main>
   );
 }
