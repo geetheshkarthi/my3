@@ -723,6 +723,9 @@ body { overflow-x: clip; }
 /* mobile menu: each word rises up into place, one after another */
 .menu-word { transform: translateY(110%); animation: menu-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(var(--i) * 70ms + 80ms); }
 @keyframes menu-rise { to { transform: translateY(0); } }
+/* same rise for page-heading words: each sits behind its own mask (padding keeps descenders from being clipped) */
+.rise-mask { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.05em 0.14em; margin: 0 -0.05em -0.14em; }
+.rise-word { display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .menu-word { animation: none; transform: none; } }
 
 /* Our Work: the 3D ribbon intro above the project panels */
@@ -924,8 +927,8 @@ html[data-theme="light"] .abw { --abw-l: 58%; }
 .fog-ui { position: absolute; inset: 0; pointer-events: none; padding: 7.5rem 1.5rem 0; }
 .fog-ui a { pointer-events: auto; }
 .fog-title { margin: 0; color: #f3f1ea; font-family: var(--font-display); font-weight: 400; letter-spacing: -0.04em; font-size: clamp(2.6rem, 5.6vw, 7rem); line-height: 1; }
-.fog-title span { display: block; }
-.fog-title span + span { color: rgba(243, 241, 234, 0.58); }
+.fog-title > span { display: block; }
+.fog-title > span + span { color: rgba(243, 241, 234, 0.58); }
 .fog-cols { display: none; }
 .fog-foot { position: absolute; bottom: 1.5rem; left: 1.5rem; margin: 0; font-family: var(--font-label); font-size: 11px; letter-spacing: 0.02em; color: rgba(243, 241, 234, 0.7); }
 .fog-word {
@@ -936,7 +939,7 @@ html[data-theme="light"] .abw { --abw-l: 58%; }
 /* light photo behind the glass: dark text */
 .fog-hero.light { background: #eeebe3; color: #141412; }
 .fog-hero.light .fog-title { color: #141412; }
-.fog-hero.light .fog-title span + span { color: rgba(20, 20, 18, 0.55); }
+.fog-hero.light .fog-title > span + span { color: rgba(20, 20, 18, 0.55); }
 .fog-hero.light .fog-foot { color: rgba(20, 20, 18, 0.7); }
 .fog-hero.light .fog-word { color: rgba(20, 20, 18, 0.5); }
 .fog-hero.light .fog-cols ul { color: rgba(20, 20, 18, 0.8); }
@@ -952,7 +955,7 @@ html[data-theme="light"] .abw { --abw-l: 58%; }
 @media (max-width: 767px) { .fog-pick { bottom: calc(15.5vw + 2.6rem); } }
 @media (min-width: 768px) {
   .fog-ui { padding: 8.5rem 2.5rem 0; }
-  .fog-title span { white-space: nowrap; }
+  .fog-title > span { white-space: nowrap; }
   .fog-cols { position: absolute; bottom: 2rem; right: 2.5rem; display: flex; gap: 3.2rem; }
   .fog-cols ul { margin: 0; padding: 0; list-style: none; font-family: var(--font-label); font-size: 11px; line-height: 1.6; color: rgba(243, 241, 234, 0.85); }
   .fog-foot { bottom: 2rem; left: 2.5rem; }

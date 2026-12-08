@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { img, webinars } from "@/content/site";
-import { glassCard, orangeH, PageHero, StackCards, VideoBackdrop } from "@/components/site/ui";
+import { glassCard, orangeH, PageHero, RiseText, StackCards, VideoBackdrop } from "@/components/site/ui";
 
 export const Route = createFileRoute("/webinars/")({
   head: () => ({ meta: [
@@ -20,7 +20,7 @@ function Webinars() {
     <main className="theme-dark-scope relative overflow-x-clip text-foreground">
       <VideoBackdrop src="/about/drives-bg.mp4" sticky />
       <div className="relative z-10">
-      <PageHero eyebrow="My3 Webinars" title="Learn From the Team Behind the Work." />
+      <PageHero eyebrow="My3 Webinars" title={<RiseText text="Learn From the Team Behind the Work." />} />
       <section className="px-6 md:px-10">
         <h2 className={`${orangeH} mb-12 text-[50px] md:text-[110px]`}>Upcoming Webinars</h2>
         <div className="grid gap-4 md:grid-cols-3">

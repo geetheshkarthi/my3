@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { articles, img } from "@/content/site";
-import { glassCard, orangeH, PageHero, PillButton, VideoBackdrop } from "@/components/site/ui";
+import { glassCard, orangeH, PageHero, RiseText, PillButton, VideoBackdrop } from "@/components/site/ui";
 
 export const Route = createFileRoute("/insights/")({
   head: () => ({ meta: [
@@ -20,7 +20,7 @@ function Insights() {
     <main className="theme-dark-scope relative overflow-x-clip text-foreground">
       <VideoBackdrop src="/about/drives-bg.mp4" sticky />
       <div className="relative z-10">
-      <PageHero eyebrow="My3 Insights" title="Ideas That Inform. Perspectives That Move Businesses Forward." />
+      <PageHero eyebrow="My3 Insights" title={<RiseText text="Ideas That Inform. Perspectives That Move Businesses Forward." />} />
       <section className="px-6 md:px-10">
         <Link to="/insights/$slug" params={{ slug: featured.slug }} className={`group grid items-center gap-10 overflow-hidden p-6 md:grid-cols-2 md:p-10 ${glassCard}`}>
           <img src={img(featured.image, 1000)} alt="" className="aspect-[4/3] w-full rounded-2xl object-cover" />

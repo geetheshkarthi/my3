@@ -1,5 +1,5 @@
 import { Link, useRouterState, type LinkProps } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { academyUrl, contact, nav, socials } from "@/content/site";
 import { policies } from "@/content/policies";
 
@@ -9,6 +9,20 @@ export const orangeH = "font-display font-normal leading-none tracking-[-0.04em]
 export const sec = "px-6 py-20 md:py-40 md:px-10";
 export const tilts = ["-rotate-3", "rotate-0", "rotate-2", "-rotate-2", "rotate-0", "rotate-3", "-rotate-1", "rotate-1"];
 export const glassCard = "rounded-3xl border border-foreground/15 bg-foreground/[0.06] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_16px_40px_-16px_rgba(0,0,0,0.5)] backdrop-blur-md backdrop-saturate-150";
+
+/** Words rise from behind a mask one after another, like the links in the mobile menu. */
+export function RiseText({ text, from = 0 }: { text: string; from?: number }) {
+  return (
+    <>
+      {text.split(" ").map((word, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          <span className="rise-mask"><span className="menu-word rise-word" style={{ "--i": from + i } as CSSProperties}>{word}</span></span>
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 /** Full-bleed looping background video with a dark scrim for text contrast. */
 export function VideoBackdrop({ src, sticky = false }: { src: string; sticky?: boolean }) {

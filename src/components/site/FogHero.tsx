@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { contact } from "@/content/site";
+import { RiseText } from "@/components/site/ui";
 
 /** Butterfly AVIF sprite sheet (cols across, played in a seamless loop). */
 const BUTTERFLY = { src: "/about/butterfly.avif", frames: 53, cols: 9, fw: 375, fh: 441, fps: 30 } as const;
@@ -83,13 +84,13 @@ export function FogHero() {
     <section ref={box} className="fog-hero">
       <canvas ref={sharp} className="fog-layer" aria-hidden="true" />
       <div className="fog-ui">
-        <h1 className="fog-title"><span>Different Perspective</span> <span>Greater Vision</span></h1>
+        <h1 className="fog-title"><span><RiseText text="Different Perspective" /></span> <span><RiseText text="Greater Vision" from={2} /></span></h1>
         <div className="fog-cols">
-          <ul><li>Websites</li><li>Branding</li><li>Marketing</li></ul>
-          <ul><li>Performance</li><li>Technology</li><li>Automation</li></ul>
-          <ul><li>Hyderabad</li><li>Bangalore</li><li><a href={`mailto:${contact.email}`}>{contact.email}</a></li></ul>
+          <ul><li><RiseText text="Websites" from={4} /></li><li><RiseText text="Branding" from={5} /></li><li><RiseText text="Marketing" from={6} /></li></ul>
+          <ul><li><RiseText text="Performance" from={4} /></li><li><RiseText text="Technology" from={5} /></li><li><RiseText text="Automation" from={6} /></li></ul>
+          <ul><li><RiseText text="Hyderabad" from={4} /></li><li><RiseText text="Bangalore" from={5} /></li><li><a href={`mailto:${contact.email}`}><RiseText text={contact.email} from={6} /></a></li></ul>
         </div>
-        <p className="fog-foot fog-foot-l">© {new Date().getFullYear()} My3 Digital</p>
+        <p className="fog-foot fog-foot-l"><RiseText text={`© ${new Date().getFullYear()} My3 Digital`} from={5} /></p>
       </div>
     </section>
   );
