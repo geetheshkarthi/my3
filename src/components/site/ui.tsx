@@ -1,5 +1,5 @@
 import { Link, useRouterState, type LinkProps } from "@tanstack/react-router";
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ImgHTMLAttributes, type ReactNode } from "react";
 import { academyUrl, contact, nav, socials } from "@/content/site";
 import { policies } from "@/content/policies";
 
@@ -9,6 +9,16 @@ export const orangeH = "font-display font-normal leading-none tracking-[-0.04em]
 export const sec = "px-6 py-20 md:py-40 md:px-10";
 export const tilts = ["-rotate-3", "rotate-0", "rotate-2", "-rotate-2", "rotate-0", "rotate-3", "-rotate-1", "rotate-1"];
 export const glassCard = "rounded-3xl border border-foreground/15 bg-foreground/[0.06] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_16px_40px_-16px_rgba(0,0,0,0.5)] backdrop-blur-md backdrop-saturate-150";
+
+/** An image that is sent as AVIF (about a third of the size) when the browser can show it, and as `src` otherwise. */
+export function Pic({ src, alt = "", ...rest }: ImgHTMLAttributes<HTMLImageElement> & { src: string }) {
+  return (
+    <picture>
+      <source srcSet={src.replace(/\.(jpe?g|png|webp)$/i, ".avif")} type="image/avif" />
+      <img src={src} alt={alt} decoding="async" {...rest} />
+    </picture>
+  );
+}
 
 /** Words rise from behind a mask one after another, like the links in the mobile menu. */
 export function RiseText({ text, from = 0 }: { text: string; from?: number }) {

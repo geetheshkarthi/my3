@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { Pic } from "@/components/site/ui";
 import { capabilities, capabilityImages } from "@/content/site";
 
 const N = capabilities.length;
@@ -48,7 +49,7 @@ export function CapabilityReel() {
         {capabilities.map(([title], i) => (
           <article key={title} ref={(el) => { cardRefs.current[i] = el; }} className="cap-card">
             <Link to="/services">
-              <div className="cap-poster"><img src={capabilityImages[i]} alt={title} width="1200" height="675" decoding="async" /></div>
+              <div className="cap-poster"><Pic src={capabilityImages[i]!} alt={title} width={1200} height={800} loading={i === 0 ? "eager" : "lazy"} /></div>
               <div className="cap-caption">
                 <div>
                   <h3>{title}</h3>

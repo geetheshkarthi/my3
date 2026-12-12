@@ -1,7 +1,12 @@
 import { useEffect, useRef } from "react";
 
 const TOTAL = 60;
-const src = (i: number) => `/hero-frames/frame_${String(i + 1).padStart(3, "0")}.webp`;
+const src = (i: number, ext = "avif") => `/hero-frames/frame_${String(i + 1).padStart(3, "0")}.${ext}`;
+/** A frame is fetched as AVIF (about half the size of WebP); a browser that cannot show AVIF gets the WebP instead. */
+function load(im: HTMLImageElement, i: number) {
+  im.onerror = () => { im.onerror = null; im.src = src(i, "webp"); };
+  im.src = src(i);
+}
 
 /**
  * Scroll-scrubbed crystal cube <-> particles frame player driven by the parent section's scroll progress p (0..1).
@@ -20,8 +25,8 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1, gather }: { sectionRef: R
     // and until a frame arrives the nearest loaded one is drawn.
     const frames: HTMLImageElement[] = Array.from({ length: TOTAL }, () => new Image());
     const first = gather ? TOTAL - 1 : 0;
-    frames[first]!.src = src(first);
-    const loadRest = () => frames.forEach((im, i) => { if (i !== first) im.src = src(i); });
+    load(frames[first]!, first);
+    const loadRest = () => frames.forEach((im, i) => { if (i !== first) load(im, i); });
     if (document.readyState === "complete") loadRest();
     else window.addEventListener("load", loadRest, { once: true });
     const ready = (im?: HTMLImageElement) => !!im?.complete && im.naturalWidth > 0;

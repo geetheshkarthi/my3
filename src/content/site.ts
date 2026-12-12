@@ -238,10 +238,11 @@ export const hero = {
   text: "A premium digital agency creating exceptional websites, distinctive brands and intelligent growth strategies for ambitious businesses",
 };
 
-export const capabilityImages = ["/capabilities/c1.jpg", "/capabilities/c2.jpg", "/capabilities/c3.jpg", "/capabilities/c4.jpg", "/capabilities/c5.jpg"];
+export const capabilityImages = ["/capabilities/cap-websites.jpg", "/capabilities/cap-branding.jpg", "/capabilities/cap-performance.jpg", "/capabilities/cap-content.jpg", "/capabilities/cap-technology.jpg"];
 
 /** One photo per industry, in the same order as `industries`. */
-export const industryImages = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `/industries/i${n}.jpg`);
+/** The Home page's industry strip: six photos (the first six industries), each also sent as AVIF. */
+export const industryImages = ["fashion", "beauty", "food", "interiors", "healthcare", "technology"].map((n) => `/industries/home-${n}.jpg`);
 
 /** Website showcase (same videos and details as the Our Work page; the details live in websites.json). */
 export type Website = { slug: string; title: string; category: string; url: string; about: string; brief: string; did: string[]; overview: string; design: string; tech: string; outcome: string; video: string; poster: string; image: string };
