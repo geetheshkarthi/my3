@@ -33,6 +33,9 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1, gather }: { sectionRef: R
       return undefined;
     };
     let target = gather ? TOTAL - 1 : 0, current = target, mx = 0, my = 0, tx = 0, ty = 0, raf = 0;
+    // `gather` mode: however fast the page is scrolled, the cube must finish forming and stay formed for a beat
+    // before the particles fly apart again. `assembled` latches once it has; `holdUntil` is that beat.
+    let progress = 0, assembled = false, holdUntil = 0, lastT = performance.now();
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -44,6 +47,7 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1, gather }: { sectionRef: R
       if (!el) return;
       const r = el.getBoundingClientRect();
       const raw = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
+      progress = raw;
       if (gather) {
         const [g, h, b] = gather;
         const q = raw < g ? 1 - raw / g : raw < h ? 0 : Math.min(1, (raw - h) / Math.max(0.01, b - h));
@@ -58,7 +62,22 @@ export function HeroCanvas({ sectionRef, scrubEnd = 1, gather }: { sectionRef: R
       ty = e.clientY / window.innerHeight - 0.5;
     };
     const draw = () => {
-      current += (target - current) * 0.08;
+      const now = performance.now();
+      const dt = Math.min(3, (now - lastT) / 16.67); // same speed on 60 Hz and 120 Hz screens
+      lastT = now;
+      let goal = target;
+      if (gather) {
+        if (progress >= gather[0]) {
+          if (!assembled) {
+            goal = 0; // reached the cube's place on the page: finish forming it first
+            if (current < 0.4) { assembled = true; holdUntil = now + 260; }
+          } else if (now < holdUntil) goal = 0;
+        } else assembled = false;
+      }
+      // eases out like before, but never slower than ~0.4 of a frame per tick, so it always arrives
+      const dist = goal - current;
+      const step = Math.max(Math.abs(dist) * 0.1 * dt, 0.4 * dt);
+      current = Math.abs(dist) <= step ? goal : current + Math.sign(dist) * step;
       mx += (tx - mx) * 0.06;
       my += (ty - my) * 0.06;
       const img = nearest(Math.min(TOTAL - 1, Math.max(0, Math.round(current))));
