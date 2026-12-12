@@ -101,9 +101,9 @@ function Index() {
 
       {/* Who we are -> Final CTA share the sticky drives-bg video backdrop */}
       <div className="relative overflow-x-clip">
-        <VideoBackdrop src="/about/drives-bg.mp4" sticky />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-24 bg-gradient-to-b from-background to-transparent" />
-        <div className="relative z-10">
+        <VideoBackdrop src="/home/bg.mp4" sticky />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-24 bg-gradient-to-b from-background to-transparent" />
+        <div className="relative">
       {/* Who we are */}
       <section className="px-6 pt-20 md:pt-40 md:px-10">
         <h2 className={`${orangeH} text-[50px] md:text-[100px]`}>Who We Are…</h2>
