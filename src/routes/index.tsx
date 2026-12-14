@@ -80,7 +80,7 @@ function Index() {
           <div ref={openingRef} className="pointer-events-none absolute inset-x-6 top-0 z-10 flex h-[100svh] min-h-[640px] flex-col items-center justify-center pb-[10svh] md:inset-x-10">
             <h1
               style={{ animationDelay: "0.15s", fontFamily: "'Playfair Display', serif" }}
-              className="hero-rise text-center text-[8.8vw] font-medium italic leading-[0.95] tracking-[-0.02em] text-foreground md:text-[5.2vw]"
+              className="hero-rise relative top-[1cm] text-center text-[8.8vw] font-medium italic leading-[0.95] tracking-[-0.02em] text-foreground md:text-[5.2vw]"
             >
               {hero.title}
             </h1>
