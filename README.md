@@ -27,3 +27,16 @@ npm run dev
 - TypeScript
 - React
 - Tailwind CSS
+
+## Folder structure
+
+| Path | What goes there |
+| --- | --- |
+| `src/routes/` | One file per page (the file name is the address) |
+| `src/components/site/` | Shared header, footer, buttons and page effects |
+| `src/content/` | All site text and data; edit `site.ts` to change copy |
+| `src/lib/` | Small helpers and error handling |
+| `src/test/` | Automated tests |
+| `public/` | Images, videos and icons, grouped by page |
+
+Keep raw recordings, zips and other source material outside this folder.
