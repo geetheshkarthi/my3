@@ -64,8 +64,8 @@ function Editor({ item, fields, onSave, onClose }: { item: Item; fields: Field[]
         const text = String(value ?? "");
         return (
           <label key={f.key} className="block text-sm">
-            <span className="text-white/70">{f.label}{f.required && " *"}</span>
-            {f.hint && <span className="ml-2 text-xs text-white/40">{f.hint}</span>}
+            <span className="text-slate-600">{f.label}{f.required && " *"}</span>
+            {f.hint && <span className="ml-2 text-xs text-slate-400">{f.hint}</span>}
             {f.type === "textarea" ? (
               <textarea required={f.required} rows={f.key === "content" ? 22 : 3} value={text} onChange={(e) => set(f.key, e.target.value)} className={`${input} mt-1`} />
             ) : f.type === "list" ? (
@@ -193,7 +193,7 @@ function ContentSection({ config }: { config: Config }) {
             <img src={String(item[config.thumb] ?? "")} alt="" className="h-14 w-20 rounded object-cover" />
             <div className="min-w-[180px] flex-1">
               <p className="font-medium">{item.title}</p>
-              <p className="text-xs text-white/50">{config.table === "works" && `${i + 1}. `}{String(item["category"])}{!item.published && " · hidden"}{item.featured && " · ★ featured"}</p>
+              <p className="text-xs text-slate-500">{config.table === "works" && `${i + 1}. `}{String(item["category"])}{!item.published && " · hidden"}{item.featured && " · ★ featured"}</p>
             </div>
             {config.table === "works" ? (
               <span className="flex gap-1">

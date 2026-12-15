@@ -57,7 +57,7 @@ export function Users({ meId }: { meId: string }) {
             <label className="flex items-center gap-2"><input type="checkbox" checked={draft.active} onChange={(e) => set({ active: e.target.checked })} /> Allowed to sign in</label>
           </div>
           <fieldset disabled={draft.is_admin} className="flex flex-wrap gap-4 text-sm disabled:opacity-40 sm:col-span-2">
-            <legend className="mb-2 text-white/70">What their dashboard shows</legend>
+            <legend className="mb-2 text-slate-600">What their dashboard shows</legend>
             {SECTIONS.map(([key, label]) => (
               <label key={key} className="flex items-center gap-2">
                 <input type="checkbox" checked={draft.permissions.includes(key)} onChange={(e) => set({ permissions: e.target.checked ? [...draft.permissions, key] : draft.permissions.filter((p) => p !== key) })} /> {label}
@@ -74,8 +74,8 @@ export function Users({ meId }: { meId: string }) {
         {data?.map((u) => (
           <div key={u.id} className={`flex flex-wrap items-center gap-3 ${card}`}>
             <div className="min-w-[200px] flex-1">
-              <p className="font-medium">{u.username} <span className="text-sm text-white/50">· {u.role}{!u.active && " · blocked"}</span></p>
-              <p className="text-xs text-white/50">{u.email} · {u.is_admin ? "Everything" : SECTIONS.filter(([k]) => u.permissions.includes(k)).map(([, l]) => l).join(", ") || "Nothing yet"}</p>
+              <p className="font-medium">{u.username} <span className="text-sm text-slate-500">· {u.role}{!u.active && " · blocked"}</span></p>
+              <p className="text-xs text-slate-500">{u.email} · {u.is_admin ? "Everything" : SECTIONS.filter(([k]) => u.permissions.includes(k)).map(([, l]) => l).join(", ") || "Nothing yet"}</p>
             </div>
             <button className={button} onClick={() => setDraft(u)}>Edit</button>
             {u.id !== meId && <button className={danger} onClick={() => remove(u)}>Delete</button>}
