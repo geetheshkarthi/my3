@@ -5,6 +5,7 @@ The admin panel is at `/admin`. Data lives in your own Supabase project.
 | File | What it does |
 | --- | --- |
 | `schema.sql` | Tables, access rules and the file store |
+| `update-analytics.sql` | Scroll depth, devices and the detailed statistics |
 | `supabase.ts` | Small client for the Supabase API |
 | `auth.functions.ts` | Server code: user management |
 | `content.ts` | Loads editable Insights and Our Work content into the website |
@@ -17,7 +18,7 @@ Until the settings below are added, the website behaves as before and `/admin` s
 
 ### 1. Supabase project
 1. Create a project at supabase.com (region: Mumbai).
-2. **SQL Editor**: paste all of `schema.sql` and press **Run**. Run it once only.
+2. **SQL Editor**: paste all of `schema.sql` and press **Run**. Run it once only. Then run `update-analytics.sql` the same way.
 3. **Authentication > Users > Add user > Create new user**: your Google (Gmail) address, any long random password, **Auto Confirm User** ticked.
 4. Back in **SQL Editor**, put that address in and run:
 

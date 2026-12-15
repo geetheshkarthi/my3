@@ -10,12 +10,16 @@ export function Tracker({ path }: { path: string }) {
     let shownAt = document.visibilityState === "visible" ? Date.now() : 0;
     let total = 0;
     let sent = false;
+    let scroll = 0; // the furthest point reached, as a share of the page
+    const measure = () => { scroll = Math.max(scroll, Math.min(100, Math.round(((window.scrollY + window.innerHeight) / document.documentElement.scrollHeight) * 100))); };
+    const firstLook = window.setTimeout(measure, 900); // once the new page has its full height
+    window.addEventListener("scroll", measure, { passive: true });
     const pause = () => { if (shownAt) { total += Date.now() - shownAt; shownAt = 0; } };
     const send = () => {
       pause();
       if (sent || total < 1000) return; // under a second is not a visit (and development mode mounts twice)
       sent = true;
-      navigator.sendBeacon("/api/track", JSON.stringify({ visitor, path, seconds: Math.min(3600, Math.round(total / 1000)), referrer: ref }));
+      navigator.sendBeacon("/api/track", JSON.stringify({ visitor, path, seconds: Math.min(3600, Math.round(total / 1000)), referrer: ref, scroll }));
     };
     const onVisibility = () => {
       if (document.visibilityState === "hidden") pause();
@@ -24,6 +28,8 @@ export function Tracker({ path }: { path: string }) {
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", send);
     return () => {
+      window.clearTimeout(firstLook);
+      window.removeEventListener("scroll", measure);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", send);
       send();

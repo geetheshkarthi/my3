@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { InsightsContent, WorkContent } from "@/admin/Content";
-import { Enquiries, Overview, Subscribers } from "@/admin/Lists";
+import { Overview } from "@/admin/Analytics";
+import { Enquiries, Subscribers } from "@/admin/Lists";
 import { Login } from "@/admin/Login";
 import { ICONS, Sidebar, type Group } from "@/admin/Sidebar";
 import { api, finishGoogleSignIn, getSession, setSession } from "@/admin/session";
@@ -36,8 +37,8 @@ const menu: Section[] = [
   { title: "Administration", icon: ICONS.admin, pages: [{ key: "users", label: "User Management", need: "users", view: (me) => <Users meId={me.id} /> }] },
 ];
 
-/** Light theme for the panel, whatever the website around it uses. */
-const theme = "min-h-screen bg-[#f7f8fb] text-slate-800 [--foreground:#0f172a] [color-scheme:light]";
+/** Dark theme for the panel, whatever the website around it uses. */
+const theme = "min-h-screen bg-[#0a0a0c] text-white [--foreground:#fff] [color-scheme:dark]";
 
 function Notice({ children }: { children: ReactNode }) {
   return <div className={`flex items-center justify-center px-4 ${theme}`}><div className={`max-w-md text-sm ${card}`}>{children}</div></div>;
@@ -80,7 +81,7 @@ function Admin() {
     <div className={`md:grid md:grid-cols-[250px_1fr] ${theme}`}>
       <Sidebar groups={groups} current={current?.key ?? ""} onPick={setTab} onSignOut={() => { setSession(null); setError(""); setMe(null); }} user={`${me.username} · ${me.role}`} />
       <main className="min-w-0 p-4 md:p-8">
-        {current ? <div key={current.key}>{current.view(me)}</div> : <p className="text-slate-500">Nothing has been shared with your account yet. Ask an admin.</p>}
+        {current ? <div key={current.key}>{current.view(me)}</div> : <p className="text-white/60">Nothing has been shared with your account yet. Ask an admin.</p>}
       </main>
     </div>
   );
