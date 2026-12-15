@@ -969,7 +969,6 @@ body:has(.preloader.is-holding) :is(.hero-rise, .rise-word) { animation-play-sta
   .ed-page .ed-dot { width: 70vw; left: auto; right: -20vw; top: 12%; }
   .ed-page .ed-rect { left: 30%; top: 24%; width: 80%; height: 34%; }
   .ed-page .ed-b p { font-size: 14px; }
-  .ed-overlap .ed-title { margin-bottom: -34px; text-shadow: 0 0 14px #000; }
   .ed-muse .ed-side, .ed-lookbook .ed-c { display: none; }
   .ed-ring { right: 14px; top: auto; bottom: 150px; width: 92px; }
   .ed-ring span { font-size: 22px; }
@@ -991,4 +990,23 @@ body:has(.preloader.is-holding) :is(.hero-rise, .rise-word) { animation-play-sta
   .ed-count { right: 18px; bottom: 82px; gap: 14px; font-size: 22px; }
   .ed-back { left: 14px; bottom: 30px; }
 }
+/* Laptops: the heading has its own row, with pictures and text below it, so a long heading can never run into them. */
+@media (min-width: 901px) and (orientation: landscape) {
+  .ed-page:is(.ed-overlap, .ed-muse) { display: grid; grid-template-rows: auto minmax(0, 1fr); row-gap: clamp(20px, 4svh, 44px); padding: max(96px, 15svh) 0 clamp(36px, 8svh, 90px); }
+  .ed-page:is(.ed-overlap, .ed-muse) .ed-title { position: relative; inset: auto; width: auto; font-size: clamp(34px, min(6vw, 12svh), 112px); }
+  .ed-page:is(.ed-overlap, .ed-muse) .ed-a { position: relative; inset: auto; width: 100%; height: 100%; min-height: 0; grid-row: 2; }
+  .ed-page:is(.ed-overlap, .ed-muse) :is(.ed-b, .ed-side) { position: relative; inset: auto; width: auto; grid-row: 2; }
+
+  .ed-page.ed-overlap { grid-template-columns: 8% 24% 6% 27% minmax(0, 1fr); }
+  .ed-overlap .ed-title { grid-row: 1; grid-column: 2 / -1; padding-right: 7%; }
+  .ed-overlap .ed-b { grid-column: 2; align-self: end; }
+  .ed-overlap .ed-a { grid-column: 4; }
+
+  .ed-page.ed-muse { grid-template-columns: 8% 21% 4% 24% 4% 21% minmax(0, 1fr); }
+  .ed-muse .ed-title { grid-row: 1; grid-column: 2 / 7; padding-right: 12%; }
+  .ed-muse .ed-a { grid-column: 2; }
+  .ed-muse .ed-b { grid-column: 4; align-self: center; }
+  .ed-muse .ed-side { grid-column: 6; align-self: center; }
+}
+
 @media (prefers-reduced-motion: reduce) { .ed-ring svg { animation: none; } .ed-page :is(.ed-title, .ed-b, .ed-side, .ed-up) { opacity: 1; transform: none; transition: none; } }
