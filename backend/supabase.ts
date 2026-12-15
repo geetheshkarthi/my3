@@ -1,5 +1,6 @@
 /** Minimal Supabase REST client, shared by the website, the admin panel and the server functions. */
-export const SUPABASE_URL: string = import.meta.env["VITE_SUPABASE_URL"] ?? "";
+// Only the project address is wanted; a pasted "/rest/v1/" ending would break every request.
+export const SUPABASE_URL: string = (import.meta.env["VITE_SUPABASE_URL"] ?? "").trim().replace(/\/(rest|auth)\/v1\/?$|\/+$/, "");
 export const ANON_KEY: string = import.meta.env["VITE_SUPABASE_ANON_KEY"] ?? "";
 export const configured = Boolean(SUPABASE_URL && ANON_KEY);
 
