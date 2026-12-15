@@ -47,6 +47,19 @@ const pageType = (path: string) =>
   : /^\/webinars\/./.test(path) ? "Webinar pages"
   : "Main pages";
 
+// ---- readable names -----------------------------------------------------------
+const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+/** "IN" -> "India". Cloudflare also sends XX (unknown) and T1 (Tor network). */
+function country(code: string): string {
+  if (code === "T1") return "Tor network";
+  if (!/^[A-Z]{2}$/.test(code) || code === "XX") return "Unknown";
+  return regionNames.of(code) ?? code;
+}
+/** "Hyderabad, Telangana, IN" -> "Hyderabad, Telangana, India". */
+const place = (label: string) => label.replace(/(^|, )([A-Z]{2}|T1)$/, (_, comma: string, code: string) => comma + country(code));
+const DEVICES: Record<string, string> = { desktop: "Laptop / Desktop", mobile: "Mobile", tablet: "Tablet", Unknown: "Not recorded (older visits)" };
+const named = (rows: Row[], name: (label: string) => string) => rows.map((r) => ({ ...r, label: name(r.label) }));
+
 // ---- pieces -------------------------------------------------------------------
 function Tiles({ items }: { items: [string, string | number, string?][] }) {
   return (
@@ -162,9 +175,9 @@ export function Overview({ view = "all" }: { view?: View }) {
           {view !== "pages" && (
             <div className="grid gap-4 lg:grid-cols-2">
               {view !== "regions" && <Bars title="Where visitors come from" rows={counted(data.referrers)} />}
-              {view !== "regions" && <Bars title="Devices" rows={counted(data.devices)} />}
-              {view !== "referrers" && <Bars title="Countries" rows={counted(data.countries)} />}
-              {view === "regions" && <Bars title="Cities and regions" rows={counted(data.places)} />}
+              {view !== "regions" && <Bars title="Devices" rows={counted(named(data.devices, (d) => DEVICES[d] ?? d))} />}
+              {view !== "referrers" && <Bars title="Countries" rows={counted(named(data.countries, country))} />}
+              {view === "regions" && <Bars title="Cities and regions" rows={counted(named(data.places, place))} />}
               {view !== "regions" && <Bars title="Busiest hours (India time)" rows={counted(data.hours)} />}
             </div>
           )}
