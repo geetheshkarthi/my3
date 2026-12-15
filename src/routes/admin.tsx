@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { InsightsContent, WorkContent } from "@/admin/Content";
 import { Enquiries, Overview, Subscribers } from "@/admin/Lists";
 import { Login } from "@/admin/Login";
-import { api, getSession, setSession } from "@/admin/session";
+import { api, finishGoogleSignIn, getSession, setSession } from "@/admin/session";
 import { button, card, message } from "@/admin/ui";
 import { Users } from "@/admin/Users";
 import type { Profile } from "../../backend/auth.functions";
@@ -36,11 +36,13 @@ function Admin() {
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    if (!configured || !getSession()) return setMe(null);
+    if (!configured) return setMe(null);
     try {
+      await finishGoogleSignIn();
+      if (!getSession()) return setMe(null);
       const user = await api<{ id: string }>("/auth/v1/user");
       const rows = await api<Profile[]>(`/rest/v1/profiles?id=eq.${user.id}&select=*`);
-      if (!rows[0]?.active) throw new Error("This account is not allowed to sign in.");
+      if (!rows[0]?.active) throw new Error("That Google account has not been added. Ask an admin.");
       setMe(rows[0]);
     } catch (e) {
       setSession(null);
@@ -52,7 +54,7 @@ function Admin() {
 
   if (!configured) return <Notice>The admin panel is not connected to a database yet. Follow backend/README.md.</Notice>;
   if (me === undefined) return <Notice>Loading…</Notice>;
-  if (me === null) return <div className="min-h-screen bg-background text-white">{error && <p className="p-4 text-center text-sm text-red-300">{error}</p>}<Login onDone={() => { setError(""); setMe(undefined); void load(); }} /></div>;
+  if (me === null) return <div className="min-h-screen bg-background text-white"><Login problem={error} /></div>;
 
   const allowed = tabs.filter((t) => me.is_admin || (t.key !== "users" && me.permissions.includes(t.key)));
   const current = allowed.find((t) => t.key === tab) ?? allowed[0];
@@ -70,7 +72,7 @@ function Admin() {
             </span>
           ))}
         </nav>
-        <button className={`mt-4 ${button}`} onClick={() => { setSession(null); setMe(null); }}>Sign out</button>
+        <button className={`mt-4 ${button}`} onClick={() => { setSession(null); setError(""); setMe(null); }}>Sign out</button>
       </aside>
       <main className="min-w-0 p-4 md:p-8">
         {current ? <div key={current.key}>{current.view(me)}</div> : <p className="text-white/60">Nothing has been shared with your account yet. Ask an admin.</p>}

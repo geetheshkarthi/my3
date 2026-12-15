@@ -50,7 +50,7 @@ export function Users({ meId }: { meId: string }) {
       {draft && (
         <form onSubmit={save} className={`mb-6 grid gap-3 sm:grid-cols-2 ${card}`}>
           <label className="text-sm">Username *<input required minLength={2} value={draft.username} onChange={(e) => set({ username: e.target.value })} className={`${input} mt-1`} /></label>
-          <label className="text-sm">Email (sign-in codes go here) *<input required type="email" value={draft.email} onChange={(e) => set({ email: e.target.value })} className={`${input} mt-1`} /></label>
+          <label className="text-sm">Google account email *<input required type="email" disabled={!!draft.id} value={draft.email} onChange={(e) => set({ email: e.target.value })} className={`${input} mt-1`} /></label>
           <label className="text-sm">Role *<input required value={draft.role} onChange={(e) => set({ role: e.target.value })} className={`${input} mt-1`} /></label>
           <div className="space-y-1 text-sm">
             <label className="flex items-center gap-2"><input type="checkbox" checked={draft.is_admin} onChange={(e) => set({ is_admin: e.target.checked })} /> Full admin (everything, including users)</label>

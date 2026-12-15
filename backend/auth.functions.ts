@@ -1,6 +1,6 @@
 /**
  * Server functions: they run only on the server, where the service role key lives.
- * Login by username + emailed code, and user management (admins only).
+ * User management (admins only). Signing in is done with Google, see src/admin/session.ts.
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -16,40 +16,6 @@ function serviceKey(): string {
 }
 
 const clean = (username: string) => username.trim().toLowerCase();
-
-async function findByUsername(username: string): Promise<Profile | undefined> {
-  const rows = await sb<Profile[]>(`/rest/v1/profiles?username=eq.${encodeURIComponent(clean(username))}&active=is.true&select=*`, { key: serviceKey() });
-  return rows[0];
-}
-
-export const requestCode = createServerFn({ method: "POST" })
-  .validator(z.object({ username: z.string().min(1).max(100) }))
-  .handler(async ({ data }) => {
-    const user = await findByUsername(data.username);
-    // Same answer for unknown usernames, so the form does not reveal who has an account.
-    if (user) {
-      try {
-        await sb("/auth/v1/otp", { method: "POST", body: { email: user.email, create_user: false } });
-      } catch (e) {
-        console.error(e);
-        throw new Error("The code could not be sent. Wait a minute and try again.");
-      }
-    }
-    return { ok: true };
-  });
-
-export const verifyCode = createServerFn({ method: "POST" })
-  .validator(z.object({ username: z.string().min(1).max(100), code: z.string().regex(/^\d{6,10}$/) }))
-  .handler(async ({ data }): Promise<Session> => {
-    const user = await findByUsername(data.username);
-    if (!user) throw new Error("That code is not right or has expired.");
-    try {
-      const s = await sb<Session>("/auth/v1/verify", { method: "POST", body: { type: "email", email: user.email, token: data.code } });
-      return { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at };
-    } catch {
-      throw new Error("That code is not right or has expired.");
-    }
-  });
 
 /** Throws unless the caller's token belongs to an active admin. Returns the admin's id. */
 async function requireAdmin(token: string): Promise<string> {
@@ -80,7 +46,9 @@ export const saveUser = createServerFn({ method: "POST" })
 
     if (id) {
       if (id === adminId && (!profile.is_admin || !profile.active)) throw new Error("You cannot remove your own admin access.");
-      await sb(`/auth/v1/admin/users/${id}`, { method: "PUT", key, body: { email: profile.email, email_confirm: true } });
+      // A Google sign-in stays linked to the account it was added with, so the email is fixed.
+      const [before] = await sb<Profile[]>(`/rest/v1/profiles?id=eq.${id}&select=email`, { key });
+      if (before?.email !== profile.email) throw new Error("To change the email, delete this user and add them again.");
       await sb(`/rest/v1/profiles?id=eq.${id}`, { method: "PATCH", key, body: profile });
     } else {
       const created = await sb<{ id: string }>("/auth/v1/admin/users", { method: "POST", key, body: { email: profile.email, email_confirm: true } });
