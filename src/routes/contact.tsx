@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { contact } from "@/content/site";
+import { configured, sb } from "../../backend/supabase";
 import { glassCard, orangeH, PillButton, VideoBackdrop } from "@/components/site/ui";
 
 export const Route = createFileRoute("/contact")({
@@ -19,7 +20,8 @@ const budgets = ["Below ₹50,000", "₹50,000 – ₹1,00,000", "₹1,00,000 �
 const field = "w-full rounded-xl border border-white/25 bg-[#121214]/75 px-4 py-3 text-sm text-white placeholder:text-white/60 backdrop-blur-md outline-none focus:border-primary";
 
 function Contact() {
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<"" | "saved" | "email">("");
+  const [busy, setBusy] = useState(false);
   return (
     <main className="relative overflow-x-clip text-white">
       <VideoBackdrop src="/about/drives-bg.mp4" sticky />
@@ -27,15 +29,28 @@ function Contact() {
         <h1 className={`${orangeH} text-[44px] md:text-[90px]`}>Tell Us What You're Looking to Build.</h1>
         <p className="mt-6 max-w-[640px] text-white/90">We'd like to understand your requirements so we can connect you with the right team.</p>
         {sent ? (
-          <p className={`mt-12 p-8 font-display text-2xl text-white ${glassCard}`}>Thank you — your email app has opened with your enquiry. Send it and our team will be in touch.</p>
+          <p className={`mt-12 p-8 font-display text-2xl text-white ${glassCard}`}>{sent === "saved" ? "Thank you — we have received your enquiry and our team will be in touch." : "Thank you — your email app has opened with your enquiry. Send it and our team will be in touch."}</p>
         ) : (
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               const d = new FormData(e.currentTarget);
-              const body = ["name", "email", "phone", "company", "service", "budget", "message"].map((k) => `${k}: ${d.get(k) ?? ""}`).join("\n");
-              window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent("Project Enquiry — " + d.get("name"))}&body=${encodeURIComponent(body)}`;
-              setSent(true);
+              const fields = Object.fromEntries(["name", "email", "phone", "company", "service", "budget", "message"].map((k) => [k, String(d.get(k) ?? "")]));
+              if (configured) {
+                setBusy(true);
+                try {
+                  await sb("/rest/v1/enquiries", { method: "POST", body: fields, headers: { Prefer: "return=minimal" } });
+                  setSent("saved");
+                  return;
+                } catch (err) {
+                  console.error(err); // fall back to email, so the enquiry is not lost
+                } finally {
+                  setBusy(false);
+                }
+              }
+              const body = Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join("\n");
+              window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent("Project Enquiry — " + fields["name"])}&body=${encodeURIComponent(body)}`;
+              setSent("email");
             }}
             className="mt-12 grid max-w-[900px] gap-4 md:grid-cols-2"
           >
@@ -47,7 +62,7 @@ function Contact() {
             <select name="budget" defaultValue="" className={field}><option value="" disabled>Estimated Project Budget</option>{budgets.map((s) => <option key={s}>{s}</option>)}</select>
             <textarea name="message" rows={5} placeholder="Tell Us About Your Project" className={`${field} md:col-span-2`} />
             <div className="flex flex-wrap items-center gap-3 md:col-span-2">
-              <PillButton type="submit" className="w-fit">Send Enquiry</PillButton>
+              <PillButton type="submit" className="w-fit">{busy ? "Sending…" : "Send Enquiry"}</PillButton>
               <PillButton
                 href={contact.whatsappHref}
                 external

@@ -3,7 +3,8 @@ import { articles, divisions, img } from "@/content/site";
 import { glassCard, PillButton } from "@/components/site/ui";
 
 export const Route = createFileRoute("/insights/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params, parentMatchPromise }) => {
+    await parentMatchPromise; // the root loader brings in the editable content
     const article = articles.find((a) => a.slug === params.slug);
     if (!article) throw notFound();
     return { article };

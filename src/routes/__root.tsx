@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -15,6 +16,9 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FloatingContactActions, Footer, Header, ScrollFX, SiteCursor } from "../components/site/ui";
 import { SmoothScroll } from "../components/site/SmoothScroll";
 import { Preloader } from "../components/site/Preloader";
+import { Tracker } from "../components/site/Tracker";
+import { applyContent, loadContent } from "../../backend/content";
+import { configured } from "../../backend/supabase";
 
 function NotFoundComponent() {
   return (
@@ -117,6 +121,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { children: 'try{localStorage.removeItem("my3-theme")}catch(e){}' },
     ],
   }),
+  // Editable Insights and Our Work content, re-read at most every five minutes while browsing.
+  loader: async () => {
+    const content = await loadContent();
+    applyContent(content);
+    return content;
+  },
+  staleTime: 5 * 60_000,
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -139,12 +150,19 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const content = Route.useLoaderData();
+  if (content) applyContent(content); // the browser needs the same content the server rendered with
+  const path = useRouterState({ select: (s) => s.location.pathname });
+
+  // The admin panel has its own layout, without the website's header, effects or tracking.
+  if (path === "/admin") return <Outlet />;
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="min-h-screen overflow-x-clip bg-background text-foreground">
         <Preloader />
+        {configured && <Tracker path={path} />}
         <Header />
         <ScrollFX />
         <SmoothScroll />

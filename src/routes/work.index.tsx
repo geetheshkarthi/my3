@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import gsap from "gsap";
-import { websites } from "@/content/site";
+import { ribbonSlugs, websites } from "@/content/site";
 import { PillButton, PillInner, pillGlassCls } from "@/components/site/ui";
 
 export const Route = createFileRoute("/work/")({
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/work/")({
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ],
   // the intro ribbon's pictures start downloading with this page, before the ribbon itself has loaded
-  links: websites.map((w, i) => ({ rel: "preload", as: "fetch", crossOrigin: "anonymous" as const, type: "image/avif", href: `/work-images/ribbon/${w.slug}.avif`, fetchPriority: i < 5 ? "high" as const : "auto" as const })),
+  links: ribbonSlugs.map((slug, i) => ({ rel: "preload", as: "fetch", crossOrigin: "anonymous" as const, type: "image/avif", href: `/work-images/ribbon/${slug}.avif`, fetchPriority: i < 5 ? "high" as const : "auto" as const })),
   }),
   component: Work,
 });

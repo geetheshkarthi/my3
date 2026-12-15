@@ -4,13 +4,14 @@ import { websites } from "@/content/site";
 import { PillButton } from "@/components/site/ui";
 
 export const Route = createFileRoute("/work/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params, parentMatchPromise }) => {
+    await parentMatchPromise; // the root loader brings in the editable content
     const index = websites.findIndex((w) => w.slug === params.slug);
     if (index < 0) throw notFound();
-    return { index };
+    return { index, work: websites[index]! };
   },
   head: ({ loaderData }) => {
-    const w = loaderData ? websites[loaderData.index] : undefined;
+    const w = loaderData?.work;
     const t = w ? `${titleCase(w.title)} — ${w.category} | My3 Digital` : "Project | My3 Digital";
     return { meta: [
       { title: t }, { name: "description", content: w?.about ?? "A website by My3 Digital." },
@@ -43,8 +44,7 @@ function Section({ title, open, onToggle, children }: { title: string; open: boo
 }
 
 function WorkCaseStudy() {
-  const { index } = Route.useLoaderData();
-  const w = websites[index]!;
+  const { work: w } = Route.useLoaderData();
   const [open, setOpen] = useState<string>("Introduction");
   const toggle = (k: string) => setOpen((o) => (o === k ? "" : k));
 

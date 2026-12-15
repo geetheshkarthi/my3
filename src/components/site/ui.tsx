@@ -14,7 +14,7 @@ export const glassCard = "rounded-3xl border border-foreground/15 bg-foreground/
 export function Pic({ src, alt = "", ...rest }: ImgHTMLAttributes<HTMLImageElement> & { src: string }) {
   return (
     <picture>
-      <source srcSet={src.replace(/\.(jpe?g|png|webp)$/i, ".avif")} type="image/avif" />
+      {src.startsWith("/") && <source srcSet={src.replace(/\.(jpe?g|png|webp)$/i, ".avif")} type="image/avif" />}
       <img src={src} alt={alt} decoding="async" {...rest} />
     </picture>
   );

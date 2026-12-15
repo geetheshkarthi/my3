@@ -1,10 +1,10 @@
-import { articleSources } from "./articles";
+import { articleSources, type ArticleSource } from "./articles";
 import websiteDetails from "./websites.json";
 /** My3 Digital Academy website (opens in a new tab from the header). */
 export const academyUrl = "https://my3-digital-academy.my3-digital-in.workers.dev/";
 
 export const IMG = "https://framerusercontent.com/images/";
-export const img = (f: string, w = 1200) => (f.startsWith("/") ? f : `${IMG}${f}?width=${w}`);
+export const img = (f: string, w = 1200) => (f.startsWith("/") || f.startsWith("http") ? f : `${IMG}${f}?width=${w}`);
 
 // Greetings the opening preloader flips through; the last one stays as the curtain lifts.
 export const preloaderWords = ["Hello", "Guten tag", "bonjour", "Ciao", "Olà", "やあ", "Hallå", "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ"];
@@ -216,14 +216,15 @@ export const gallery = ["K6JSUhg1G2HWZJVcv79gP03sec.jpg", "GXf9Wl0jnBpg9F6HcjTRx
 export type Article = { slug: string; category: string; title: string; excerpt: string; image: string; date: string; read: string; body: [string, string][]; service: string; cta: string };
 
 /** Turns the article markup in articles.ts ("## Heading" sections) into [heading, text] pairs. */
-export const articles: Article[] = articleSources.map((a) => {
+export function toArticle(a: ArticleSource): Article {
   const body = a.content.split(/^## /m).map((x) => x.trim()).filter(Boolean).map((sec) => {
     const i = sec.indexOf("\n");
     return [sec.slice(0, i).trim(), sec.slice(i + 1).trim()] as [string, string];
   });
   const words = a.content.split(/\s+/).length;
   return { slug: a.slug, category: a.category, title: a.title, excerpt: a.excerpt, image: a.image, date: a.date, read: `${Math.max(3, Math.round(words / 220))} min read`, body, service: a.service, cta: a.cta };
-});
+}
+export const articles: Article[] = articleSources.map(toArticle);
 
 export type Webinar = { slug: string; title: string; date: string; time: string; duration: string; price: number; host: string; image: string; summary: string; agenda: string[]; audience: string };
 export const webinars: Webinar[] = [
@@ -247,6 +248,9 @@ export const industryImages = ["fashion", "beauty", "food", "interiors", "health
 /** Website showcase (same videos and details as the Our Work page; the details live in websites.json). */
 export type Website = { slug: string; title: string; category: string; url: string; about: string; brief: string; did: string[]; overview: string; design: string; tech: string; outcome: string; video: string; poster: string; image: string };
 export const websites: Website[] = websiteDetails.map((d, i) => ({ ...d, video: `/work-showcase/Portfolio_videos/p${i + 1}.webm`, poster: `/work-showcase/Portfolio_videos/p${i + 1}.webp`, image: `/work-images/${d.slug}.avif` }));
+
+/** The projects in the Our Work intro animation (its pictures are built into the site). */
+export const ribbonSlugs = websiteDetails.map((d) => d.slug);
 
 /** Social profiles shown in the footer and the phone menu. Paste each profile link into `href`. */
 export const socials: { label: "LinkedIn" | "X" | "Instagram" | "Facebook"; href: string }[] = [

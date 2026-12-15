@@ -30,3 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Site copy and data (nav, services, projects, articles, webinars, contact) live in src/content/site.ts; shared header/footer/buttons/scroll effects in src/components/site/ui.tsx — keeps pages consistent and content editable in one place.
+
+- Database: this project uses its own Supabase project, not Lovable's. The schema is `backend/schema.sql` (setup in `backend/README.md`); the Lovable "Database" rule above does not apply to it.

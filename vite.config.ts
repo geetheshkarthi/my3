@@ -8,6 +8,11 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv } from "vite";
+
+// Local development only: makes SUPABASE_SERVICE_ROLE_KEY from .env.local visible to the server code.
+// (Without the VITE_ prefix it is never put into browser files. On Cloudflare it is a Worker secret.)
+Object.assign(process.env, loadEnv("development", process.cwd(), "SUPABASE_"));
 
 export default defineConfig({
   vite: {

@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { articles, img } from "@/content/site";
+import { ApiError, configured, sb } from "../../backend/supabase";
 import { glassCard, orangeH, PageHero, RiseText, PillButton, VideoBackdrop } from "@/components/site/ui";
 
 export const Route = createFileRoute("/insights/")({
@@ -14,6 +16,7 @@ export const Route = createFileRoute("/insights/")({
 });
 
 function Insights() {
+  const [subscribed, setSubscribed] = useState(false);
   const [featured, ...rest] = articles;
   if (!featured) return null;
   return (
@@ -50,9 +53,22 @@ function Insights() {
       <section className="px-6 pb-20 md:pb-40 text-center md:px-10">
         <h2 className="text-[36px] leading-tight md:text-[60px]">Stay Ahead of What's Next.</h2>
         <p className="mx-auto mt-4 max-w-[560px]">Thoughtful insights on technology, design and digital growth, delivered straight to your inbox.</p>
-        <form onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; const em = new FormData(f).get("email"); window.location.href = `mailto:info@my3digital.com?subject=Subscribe to My3 Insights&body=Please subscribe ${em}`; }} className="mx-auto mt-8 flex max-w-[540px] flex-wrap items-center justify-center gap-3">
+        <form onSubmit={async (e) => {
+          e.preventDefault();
+          const email = String(new FormData(e.currentTarget).get("email")).trim().toLowerCase();
+          if (configured) {
+            try {
+              await sb("/rest/v1/subscribers", { method: "POST", body: { email }, headers: { Prefer: "return=minimal" } });
+              return setSubscribed(true);
+            } catch (err) {
+              if (err instanceof ApiError && err.status === 409) return setSubscribed(true); // already on the list
+              console.error(err);
+            }
+          }
+          window.location.href = `mailto:info@my3digital.com?subject=Subscribe to My3 Insights&body=Please subscribe ${email}`;
+        }} className="mx-auto mt-8 flex max-w-[540px] flex-wrap items-center justify-center gap-3">
           <input name="email" type="email" required placeholder="Your email address" className="min-w-[220px] flex-1 rounded-full border border-foreground/25 bg-foreground/[0.06] px-5 py-3 text-sm text-foreground backdrop-blur-md outline-none focus:border-primary/60" />
-          <PillButton type="submit">Subscribe to Insights</PillButton>
+          <PillButton type="submit">{subscribed ? "Subscribed ✓" : "Subscribe to Insights"}</PillButton>
         </form>
         <p className="mt-3 text-xs text-muted-foreground">We respect your inbox. Only relevant insights and occasional updates.</p>
         <div className="mt-10"><PillButton to="/contact">Start a Project</PillButton></div>
